@@ -3,385 +3,420 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0d">
 <title>Cash Wallet</title>
-
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #0b0b0d;
-  color: #f5f2eb;
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-  padding: 25px 18px 40px;
-}
-.app { max-width: 480px; margin: auto; }
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 12px 0 30px;
-}
-.logo { color: #d5b36a; font-size: 19px; font-weight: 700; letter-spacing: 2px; }
-.profile {
-  border: 1px solid #38332a;
-  border-radius: 50%;
-  padding: 10px;
-  color: #d5b36a;
-}
-.eyebrow {
-  color: #9c9589;
-  font-size: 11px;
-  letter-spacing: 2px;
-}
-.wallet {
-  background: linear-gradient(135deg,#28241c,#151515 65%,#302719);
-  border: 1px solid #78623a;
-  border-radius: 22px;
-  padding: 25px;
-  box-shadow: 0 15px 40px #0008;
-}
-.wallet-label { color: #c7b58e; font-size: 12px; letter-spacing: 2px; }
-.balance {
-  font-size: 38px;
-  font-weight: 650;
-  margin: 17px 0 24px;
-  letter-spacing: -1px;
-}
-.wallet-bottom {
-  display: flex;
-  justify-content: space-between;
-  color: #b7aa8c;
-  font-size: 12px;
-}
-.actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 22px 0 30px;
-}
-.action {
-  border: 1px solid #55462b;
-  border-radius: 15px;
-  background: #171613;
-  color: #e3c47e;
-  padding: 18px 10px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.action span { display: block; font-size: 22px; margin-bottom: 9px; }
-.section-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-.section-title h3 { font-size: 17px; margin: 0; }
-.muted { color: #89847c; font-size: 12px; }
-.transaction {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: #151517;
-  border: 1px solid #29282a;
-  border-radius: 14px;
-  padding: 15px;
-  margin-bottom: 10px;
-}
-.tx-icon {
-  background: #28241b;
-  color: #d5b36a;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font-size: 20px;
-}
-.tx-info { flex: 1; min-width: 0; }
-.tx-info strong { display: block; font-size: 14px; overflow-wrap: anywhere; }
-.tx-info small { color: #89847c; font-size: 11px; display: block; margin-top: 5px; }
-.amount { font-size: 14px; font-weight: 600; white-space: nowrap; }
-.income { color: #c9ae70; }
-.expense { color: #e18a7e; }
-.delete {
-  background: none;
-  border: 0;
-  color: #777;
-  font-size: 17px;
-  padding: 5px;
-  cursor: pointer;
-}
-.empty {
-  text-align: center;
-  color: #777;
-  padding: 35px 10px;
-  border: 1px dashed #393530;
-  border-radius: 14px;
-  font-size: 13px;
-}
-.modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: #000c;
-  z-index: 5;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-}
-.modal-box {
-  background: #191919;
-  border: 1px solid #76603a;
-  border-radius: 20px;
-  padding: 24px;
-  width: 100%;
-  max-width: 400px;
-}
-.modal-box h2 { font-size: 21px; margin-top: 0; }
-input, select {
-  width: 100%;
-  padding: 15px;
-  background: #101012;
-  border: 1px solid #393631;
-  border-radius: 11px;
-  color: white;
-  margin: 8px 0 16px;
-  font-size: 16px;
-}
-label { color: #b7aa8c; font-size: 12px; }
-.submit {
-  width: 100%;
-  padding: 16px;
-  background: #c7a45e;
-  color: #17130b;
-  border: 0;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 700;
-}
-.cancel {
-  width: 100%;
-  padding: 13px;
-  margin-top: 8px;
-  background: none;
-  color: #aaa;
-  border: 0;
-}
-footer {
-  text-align: center;
-  margin-top: 35px;
-  color: #746d61;
-  font-size: 11px;
-  letter-spacing: 1px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0d;color:#f5f2eb;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:20px 16px 100px}
+.app{max-width:480px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin:12px 0 30px}
+.logo{color:#d5b36a;font-size:19px;font-weight:800;letter-spacing:2px}
+.profile{border:1px solid #78623a;border-radius:50%;padding:10px;color:#d5b36a}
+.eyebrow{color:#9c9589;font-size:11px;letter-spacing:2px}
+.wallet{background:linear-gradient(135deg,#302719,#151515 65%,#282116);border:1px solid #78623a;border-radius:22px;padding:25px;box-shadow:0 15px 40px #0008}
+.wallet-label{color:#c7b58e;font-size:12px;letter-spacing:2px}
+.balance{font-size:37px;font-weight:700;margin:17px 0 24px;overflow-wrap:anywhere}
+.wallet-bottom{display:flex;justify-content:space-between;color:#b7aa8c;font-size:11px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0 23px}
+.stat{background:#171719;border:1px solid #302d27;border-radius:14px;padding:15px}
+.stat small{display:block;color:#999184;font-size:10px;letter-spacing:1px}
+.stat strong{display:block;margin-top:9px;font-size:19px}
+.gold{color:#d5b36a}.green{color:#9cce9c}.red{color:#df9588}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 25px}
+.action{border:1px solid #55462b;border-radius:14px;background:#171613;color:#e3c47e;padding:16px 8px;font-size:13px;font-weight:650;cursor:pointer}
+.action span{display:block;font-size:21px;margin-bottom:7px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:23px 0 14px}
+.section-title h3{font-size:17px;margin:0}
+.muted{color:#89847c;font-size:12px}
+.transaction,.person{display:flex;align-items:center;gap:11px;background:#151517;border:1px solid #29282a;border-radius:14px;padding:14px;margin-bottom:9px}
+.tx-icon{background:#28241b;color:#d5b36a;width:40px;height:40px;flex-shrink:0;border-radius:12px;display:grid;place-items:center;font-size:19px}
+.tx-info{flex:1;min-width:0}
+.tx-info strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.tx-info small{color:#89847c;font-size:11px;display:block;margin-top:5px}
+.amount{font-size:13px;font-weight:650;white-space:nowrap}
+.empty{text-align:center;color:#777;padding:30px 10px;border:1px dashed #393530;border-radius:14px;font-size:13px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111113;border-top:1px solid #39332a;display:flex;justify-content:space-around;padding:10px 2px calc(10px + env(safe-area-inset-bottom));z-index:4}
+.nav button{background:none;border:0;color:#8c867b;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.nav button span{font-size:19px}
+.nav button.active{color:#d5b36a}
+.page{display:none}
+.page.active{display:block}
+.primary{width:100%;padding:15px;background:#c7a45e;color:#17130b;border:0;border-radius:12px;font-size:14px;font-weight:750;margin:8px 0;cursor:pointer}
+.secondary{width:100%;padding:14px;background:#191816;color:#d5b36a;border:1px solid #55462b;border-radius:12px;margin:5px 0 15px;cursor:pointer}
+.modal{display:none;position:fixed;inset:0;background:#000d;z-index:8;align-items:center;justify-content:center;padding:18px}
+.modal-box{background:#191919;border:1px solid #76603a;border-radius:20px;padding:23px;width:100%;max-width:400px;max-height:90vh;overflow:auto}
+.modal-box h2{font-size:21px;margin:0 0 20px}
+label{display:block;color:#b7aa8c;font-size:11px;margin:12px 0 5px;letter-spacing:1px}
+input{width:100%;padding:14px;background:#101012;border:1px solid #393631;border-radius:11px;color:white;font-size:16px}
+.cancel{width:100%;padding:13px;margin-top:8px;background:none;color:#aaa;border:0}
+.person-details{flex:1;min-width:0}
+.person-details strong{font-size:14px}
+.person-details small{display:block;color:#89847c;font-size:11px;margin-top:5px}
+.person-actions{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.pay{background:#282116;border:1px solid #78623a;color:#e3c47e;padding:8px 10px;border-radius:9px;font-size:11px}
+footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spacing:1px}
 </style>
 </head>
-
 <body>
 <div class="app">
-
 <header>
-  <div class="logo">✦ CASH WALLET</div>
-  <div class="profile">CW</div>
+<div class="logo">✦ CASH WALLET</div>
+<div class="profile">CW</div>
 </header>
 
+<!-- WALLET -->
+<section id="wallet" class="page active">
 <p class="eyebrow">YOUR PERSONAL FINANCES</p>
-
 <div class="wallet">
-  <div class="wallet-label">TOTAL AVAILABLE BALANCE</div>
-  <div class="balance" id="balance">$0.00</div>
-  <div class="wallet-bottom">
-    <span>✦ PERSONAL CASH ACCOUNT</span>
-    <span>USD · $</span>
-  </div>
+<div class="wallet-label">TOTAL AVAILABLE BALANCE</div>
+<div class="balance" id="balance">$0.00</div>
+<div class="wallet-bottom"><span>✦ PERSONAL CASH ACCOUNT</span><span>USD · $</span></div>
 </div>
-
+<div class="stats">
+<div class="stat"><small>OWED TO YOU</small><strong class="green" id="receivableTotal">$0.00</strong></div>
+<div class="stat"><small>YOU OWE</small><strong class="red" id="payableTotal">$0.00</strong></div>
+</div>
 <div class="actions">
-  <button class="action" onclick="openModal('income')">
-    <span>＋</span> Add Cash
-  </button>
-  <button class="action" onclick="openModal('expense')">
-    <span>−</span> Spend Money
-  </button>
+<button class="action" onclick="openForm('income')"><span>＋</span>Add Cash</button>
+<button class="action" onclick="openForm('expense')"><span>−</span>Spend Money</button>
+<button class="action" onclick="openForm('paycheck')"><span>💼</span>Add Paycheck</button>
+<button class="action" onclick="showPage('paychecks')"><span>▤</span>My Earnings</button>
+</div>
+<div class="section-title"><h3>Recent Activity</h3><span class="muted" id="count">0 transactions</span></div>
+<div id="recent"></div>
+</section>
+
+<!-- PAYCHECKS -->
+<section id="paychecks" class="page">
+<p class="eyebrow">YOUR INCOME</p>
+<div class="wallet">
+<div class="wallet-label">TOTAL EARNED THIS MONTH</div>
+<div class="balance" id="monthIncome">$0.00</div>
+<div class="wallet-bottom"><span>✦ PAYCHECK TRACKER</span><span>MONTHLY</span></div>
+</div>
+<div class="stats">
+<div class="stat"><small>ALL-TIME EARNINGS</small><strong class="gold" id="allIncome">$0.00</strong></div>
+<div class="stat"><small>PAYCHECKS RECEIVED</small><strong id="paycheckCount">0</strong></div>
+</div>
+<button class="primary" onclick="openForm('paycheck')">＋ Record a Paycheck</button>
+<div class="section-title"><h3>Paycheck History</h3></div>
+<div id="paycheckList"></div>
+</section>
+
+<!-- OWED TO ME -->
+<section id="owed" class="page">
+<p class="eyebrow">MONEY PEOPLE OWE YOU</p>
+<div class="wallet">
+<div class="wallet-label">TOTAL OWED TO YOU</div>
+<div class="balance" id="owedTotal">$0.00</div>
+<div class="wallet-bottom"><span>✦ MONEY TO RECEIVE</span><span>USD</span></div>
+</div>
+<button class="primary" onclick="openForm('owed')">＋ Add Someone</button>
+<div class="section-title"><h3>People Who Owe Me</h3></div>
+<div id="owedList"></div>
+</section>
+
+<!-- I OWE -->
+<section id="owe" class="page">
+<p class="eyebrow">MONEY YOU OWE PEOPLE</p>
+<div class="wallet">
+<div class="wallet-label">TOTAL YOU OWE</div>
+<div class="balance" id="oweTotal">$0.00</div>
+<div class="wallet-bottom"><span>✦ MONEY TO PAY</span><span>USD</span></div>
+</div>
+<button class="primary" onclick="openForm('owe')">＋ Add a Person</button>
+<div class="section-title"><h3>People I Owe</h3></div>
+<div id="oweList"></div>
+</section>
+
+<!-- HISTORY -->
+<section id="history" class="page">
+<p class="eyebrow">YOUR FINANCIAL RECORDS</p>
+<div class="section-title"><h3>All Transactions</h3></div>
+<div id="historyList"></div>
+</section>
+
+<footer>CASH WALLET · YOUR MONEY, YOUR CONTROL</footer>
 </div>
 
-<div class="section-title">
-  <h3>Transaction History</h3>
-  <span class="muted" id="count">0 transactions</span>
-</div>
-
-<div id="transactions">
-  <div class="empty">Your transactions will appear here.</div>
-</div>
-
-<footer> CASH WALLET · YOUR MONEY, YOUR CONTROL </footer>
-</div>
+<nav class="nav">
+<button class="active" data-page="wallet" onclick="showPage('wallet')"><span>◈</span>Wallet</button>
+<button data-page="paychecks" onclick="showPage('paychecks')"><span>▤</span>Income</button>
+<button data-page="owed" onclick="showPage('owed')"><span>↗</span>Owed to me</button>
+<button data-page="owe" onclick="showPage('owe')"><span>↙</span>I owe</button>
+<button data-page="history" onclick="showPage('history')"><span>◷</span>History</button>
+</nav>
 
 <div class="modal" id="modal">
-  <div class="modal-box">
-    <h2 id="modalTitle">Add Cash</h2>
-    <form id="transactionForm">
-      <input type="hidden" id="type">
-
-      <label>AMOUNT ($)</label>
-      <input id="amount" type="number" min="0.01"
-        step="0.01" placeholder="0.00" required>
-
-      <label>DESCRIPTION</label>
-      <input id="description" type="text"
-        maxlength="100" placeholder="What is this for?" required>
-
-      <button class="submit" type="submit">Save Transaction</button>
-      <button class="cancel" type="button"
-        onclick="closeModal()">Cancel</button>
-    </form>
-  </div>
+<div class="modal-box">
+<h2 id="formTitle">Add Cash</h2>
+<form id="entryForm">
+<label id="amountLabel">AMOUNT ($)</label>
+<input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+<label id="descriptionLabel">DESCRIPTION</label>
+<input id="description" type="text" maxlength="100" placeholder="Enter details" required>
+<button class="primary" type="submit">Save</button>
+<button class="cancel" type="button" onclick="closeForm()">Cancel</button>
+</form>
+</div>
 </div>
 
 <script>
-let transactions = [];
+const load = key => {
+try { return JSON.parse(localStorage.getItem(key) || "[]"); }
+catch(e) { return []; }
+};
 
-try {
-  transactions = JSON.parse(
-    localStorage.getItem("cashWalletTransactions") || "[]"
-  );
-} catch (e) {
-  transactions = [];
-}
+let transactions = load("cashWalletTransactions");
+let paychecks = load("cashWalletPaychecks");
+let owed = load("cashWalletOwed");
+let owe = load("cashWalletOwe");
+let currentForm = "";
 
-const money = n => "$" + n.toLocaleString("en-US", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
+const money = n => "$" + n.toLocaleString("en-US",{
+minimumFractionDigits:2,maximumFractionDigits:2
 });
 
-function save() {
-  localStorage.setItem(
-    "cashWalletTransactions",
-    JSON.stringify(transactions)
-  );
-  render();
-}
-
-function openModal(type) {
-  document.getElementById("type").value = type;
-  document.getElementById("modalTitle").textContent =
-    type === "income" ? "Add Cash" : "Spend Money";
-  document.getElementById("modal").style.display = "flex";
-  document.getElementById("amount").value = "";
-  document.getElementById("description").value = "";
-}
-
-function closeModal() {
-  document.getElementById("modal").style.display = "none";
-}
-
-document.getElementById("transactionForm").addEventListener(
-  "submit", function(e) {
-    e.preventDefault();
-
-    const type = document.getElementById("type").value;
-    const amount = Number(document.getElementById("amount").value);
-    const description =
-      document.getElementById("description").value.trim();
-
-    if (!Number.isFinite(amount) || amount <= 0 ||
-        !description) return;
-
-    const balance = transactions.reduce(
-      (sum, t) => sum + (t.type === "income" ? t.amount : -t.amount),
-      0
-    );
-
-    if (type === "expense" && amount > balance) {
-      alert("You don't have enough money in your wallet.");
-      return;
-    }
-
-    transactions.unshift({
-      id: Date.now().toString() + Math.random(),
-      type,
-      amount,
-      description,
-      date: new Date().toISOString()
-    });
-
-    save();
-    closeModal();
-  }
+const balance = () => transactions.reduce(
+(s,t) => s + (t.type === "income" ? Number(t.amount) : -Number(t.amount)),0
 );
 
-function removeTransaction(id) {
-  if (!confirm("Delete this transaction?")) return;
-  transactions = transactions.filter(t => t.id !== id);
-  save();
+function persist(){
+localStorage.setItem("cashWalletTransactions",JSON.stringify(transactions));
+localStorage.setItem("cashWalletPaychecks",JSON.stringify(paychecks));
+localStorage.setItem("cashWalletOwed",JSON.stringify(owed));
+localStorage.setItem("cashWalletOwe",JSON.stringify(owe));
+render();
 }
 
-function render() {
-  const balance = transactions.reduce(
-    (sum, t) => sum + (t.type === "income" ? t.amount : -t.amount),
-    0
-  );
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll(".nav button").forEach(b=>{
+b.classList.toggle("active",b.dataset.page===id);
+});
+render();
+window.scrollTo(0,0);
+}
 
-  document.getElementById("balance").textContent = money(balance);
-  document.getElementById("count").textContent =
-    transactions.length + (transactions.length === 1 ?
-      " transaction" : " transactions");
+function openForm(type){
+currentForm=type;
+const titles={
+income:"Add Cash",
+expense:"Spend Money",
+paycheck:"Record Paycheck",
+owed:"Someone Owes Me",
+owe:"I Owe Someone"
+};
+document.getElementById("formTitle").textContent=titles[type];
+document.getElementById("descriptionLabel").textContent=
+(type==="owed"||type==="owe")?"PERSON'S NAME":"DESCRIPTION";
+document.getElementById("description").placeholder=
+(type==="owed"||type==="owe")?"Enter person's name":
+type==="paycheck"?"Job or income source":"What is this for?";
+document.getElementById("amount").value="";
+document.getElementById("description").value="";
+document.getElementById("modal").style.display="flex";
+}
 
-  const list = document.getElementById("transactions");
+function closeForm(){
+document.getElementById("modal").style.display="none";
+}
 
-  if (!transactions.length) {
-    list.innerHTML =
-      '<div class="empty">Your transactions will appear here.</div>';
-    return;
-  }
+function addTransaction(type,amount,description){
+transactions.unshift({
+id:Date.now().toString()+Math.random(),
+type,amount,description,date:new Date().toISOString()
+});
+}
 
-  list.innerHTML = "";
+document.getElementById("entryForm").addEventListener("submit",e=>{
+e.preventDefault();
+const amount=Number(document.getElementById("amount").value);
+const description=document.getElementById("description").value.trim();
+if(!Number.isFinite(amount)||amount<=0||!description)return;
 
-  transactions.forEach(t => {
-    const date = new Date(t.date);
-    const formattedDate = date.toLocaleDateString("en-US", {
-      month: "short", day: "numeric", year: "numeric"
-    });
-    const formattedTime = date.toLocaleTimeString("en-US", {
-      hour: "numeric", minute: "2-digit"
-    });
+if((currentForm==="expense")&&amount>balance()){
+alert("You don't have enough money in your wallet.");
+return;
+}
 
-    const item = document.createElement("div");
-    item.className = "transaction";
+const id=Date.now().toString()+Math.random();
+const date=new Date().toISOString();
 
-    const icon = document.createElement("div");
-    icon.className = "tx-icon";
-    icon.textContent = t.type === "income" ? "＋" : "−";
+if(currentForm==="income"){
+addTransaction("income",amount,description);
+}
+if(currentForm==="expense"){
+addTransaction("expense",amount,description);
+}
+if(currentForm==="paycheck"){
+paychecks.unshift({id,amount,source:description,date});
+addTransaction("income",amount,"Paycheck — "+description);
+}
+if(currentForm==="owed"){
+owed.unshift({id,name:description,amount,remaining:amount,date});
+}
+if(currentForm==="owe"){
+owe.unshift({id,name:description,amount,remaining:amount,date});
+}
+persist();
+closeForm();
+});
 
-    const info = document.createElement("div");
-    info.className = "tx-info";
+function repay(type,id){
+const list=type==="owed"?owed:owe;
+const person=list.find(p=>p.id===id);
+if(!person)return;
 
-    const title = document.createElement("strong");
-    title.textContent = t.description;
+const value=prompt("How much money are you recording?");
+if(value===null)return;
+const amount=Number(value);
 
-    const dateText = document.createElement("small");
-    dateText.textContent = formattedDate + " · " + formattedTime;
+if(!Number.isFinite(amount)||amount<=0){
+alert("Please enter a valid amount.");
+return;
+}
+if(amount>person.remaining){
+alert("That amount is more than the remaining balance.");
+return;
+}
+if(type==="owe"&&amount>balance()){
+alert("You don't have enough money in your wallet.");
+return;
+}
 
-    info.append(title, dateText);
+person.remaining=Math.round((person.remaining-amount)*100)/100;
+if(type==="owed"){
+addTransaction("income",amount,"Repayment received — "+person.name);
+}else{
+addTransaction("expense",amount,"Repayment paid — "+person.name);
+}
+persist();
+}
 
-    const amount = document.createElement("div");
-    amount.className = "amount " +
-      (t.type === "income" ? "income" : "expense");
-    amount.textContent =
-      (t.type === "income" ? "+" : "−") + money(t.amount);
+function makeEmpty(message){
+const div=document.createElement("div");
+div.className="empty";
+div.textContent=message;
+return div;
+}
 
-    const del = document.createElement("button");
-    del.className = "delete";
-    del.textContent = "×";
-    del.setAttribute("aria-label", "Delete transaction");
-    del.onclick = () => removeTransaction(t.id);
+function makeRow(icon,title,subtitle,amount,type){
+const row=document.createElement("div");
+row.className="transaction";
+const symbol=document.createElement("div");
+symbol.className="tx-icon";
+symbol.textContent=icon;
+const info=document.createElement("div");
+info.className="tx-info";
+const strong=document.createElement("strong");
+strong.textContent=title;
+const small=document.createElement("small");
+small.textContent=subtitle;
+info.append(strong,small);
+const value=document.createElement("div");
+value.className="amount "+(type==="income"?"green":"red");
+value.textContent=(type==="income"?"+":"−")+money(amount);
+row.append(symbol,info,value);
+return row;
+}
 
-    item.append(icon, info, amount, del);
-    list.appendChild(item);
-  });
+function makePerson(person,type){
+const row=document.createElement("div");
+row.className="person";
+const info=document.createElement("div");
+info.className="person-details";
+const name=document.createElement("strong");
+name.textContent=person.name;
+const detail=document.createElement("small");
+detail.textContent="Original: "+money(person.amount)+" · Remaining: "+money(person.remaining);
+info.append(name,detail);
+const actions=document.createElement("div");
+actions.className="person-actions";
+const value=document.createElement("strong");
+value.className=type==="owed"?"green":"red";
+value.textContent=money(person.remaining);
+actions.append(value);
+if(person.remaining>0){
+const button=document.createElement("button");
+button.className="pay";
+button.textContent="Record payment";
+button.onclick=()=>repay(type,person.id);
+actions.append(button);
+}else{
+const paid=document.createElement("small");
+paid.className="green";
+paid.textContent="PAID";
+actions.append(paid);
+}
+row.append(info,actions);
+return row;
+}
+
+function dateText(value){
+return new Date(value).toLocaleString("en-US",{
+month:"short",day:"numeric",year:"numeric",
+hour:"numeric",minute:"2-digit"
+});
+}
+
+function render(){
+document.getElementById("balance").textContent=money(balance());
+
+const owedTotal=owed.reduce((s,p)=>s+p.remaining,0);
+const oweTotal=owe.reduce((s,p)=>s+p.remaining,0);
+
+document.getElementById("owedTotal").textContent=money(owedTotal);
+document.getElementById("oweTotal").textContent=money(oweTotal);
+document.getElementById("receivableTotal").textContent=money(owedTotal);
+document.getElementById("payableTotal").textContent=money(oweTotal);
+
+const month=new Date().toISOString().slice(0,7);
+const monthly=paychecks.filter(p=>p.date.slice(0,7)===month)
+.reduce((s,p)=>s+p.amount,0);
+const all=paychecks.reduce((s,p)=>s+p.amount,0);
+
+document.getElementById("monthIncome").textContent=money(monthly);
+document.getElementById("allIncome").textContent=money(all);
+document.getElementById("paycheckCount").textContent=paychecks.length;
+document.getElementById("count").textContent=transactions.length+" transactions";
+
+const recent=document.getElementById("recent");
+const history=document.getElementById("historyList");
+const paycheckList=document.getElementById("paycheckList");
+const owedList=document.getElementById("owedList");
+const oweList=document.getElementById("oweList");
+
+recent.replaceChildren();
+history.replaceChildren();
+paycheckList.replaceChildren();
+owedList.replaceChildren();
+oweList.replaceChildren();
+
+if(!transactions.length){
+recent.append(makeEmpty("Your transactions will appear here."));
+history.append(makeEmpty("No transactions yet."));
+}else{
+transactions.slice(0,5).forEach(t=>{
+recent.append(makeRow(t.type==="income"?"＋":"−",t.description,dateText(t.date),t.amount,t.type));
+});
+transactions.forEach(t=>{
+history.append(makeRow(t.type==="income"?"＋":"−",t.description,dateText(t.date),t.amount,t.type));
+});
+}
+
+if(!paychecks.length)paycheckList.append(makeEmpty("Your paychecks will appear here."));
+paychecks.forEach(p=>{
+paycheckList.append(makeRow("💼",p.source,dateText(p.date),p.amount,"income"));
+});
+
+if(!owed.length)owedList.append(makeEmpty("Nobody owes you money yet."));
+owed.forEach(p=>owedList.append(makePerson(p,"owed")));
+
+if(!owe.length)oweList.append(makeEmpty("You haven't recorded any debts yet."));
+owe.forEach(p=>oweList.append(makePerson(p,"owe")));
 }
 
 render();

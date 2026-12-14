@@ -6,20 +6,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0d">
 <title>Cash Wallet</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b0b0d;color:#f5f2eb;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:20px 16px 100px}
 .app{max-width:480px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;margin:12px 0 20px}
-.logo{color:#d5b36a;font-size:19px;font-weight:800;letter-spacing:2px}
-.profile{border:1px solid #78623a;border-radius:50%;padding:10px;color:#d5b36a}
-.cloud-panel{background:#151517;border:1px solid #39332a;border-radius:14px;padding:12px 14px;margin:0 0 22px}
-.cloud-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.cloud-status{font-size:11px;color:#aaa}
+header{display:flex;justify-content:space-between;align-items:center;margin:12px 0 25px}
+.user-name{color:#f5f2eb;font-size:21px;font-weight:750;letter-spacing:.3px}
+.profile{border:1px solid #78623a;border-radius:50%;width:43px;height:43px;background:#171613;color:#d5b36a;font-size:19px;display:grid;place-items:center;cursor:pointer}
+.cloud-status{font-size:12px;color:#aaa;line-height:1.5}
 .cloud-status strong{color:#d5b36a}
-.cloud-email{font-size:11px;color:#aaa;overflow-wrap:anywhere;margin-top:7px}
-.cloud-actions{display:flex;gap:8px;margin-top:10px}
-.cloud-button{flex:1;border:1px solid #78623a;border-radius:9px;background:#282116;color:#e3c47e;padding:10px;font-size:12px;font-weight:650}
+.cloud-email{font-size:12px;color:#aaa;overflow-wrap:anywhere;margin-top:10px}
+.cloud-button{width:100%;border:1px solid #78623a;border-radius:10px;background:#282116;color:#e3c47e;padding:12px;font-size:13px;font-weight:650;margin-top:12px;cursor:pointer}
 .cloud-button:disabled{opacity:.5}
 .eyebrow{color:#9c9589;font-size:11px;letter-spacing:2px}
 .wallet{background:linear-gradient(135deg,#302719,#151515 65%,#282116);border:1px solid #78623a;border-radius:22px;padding:25px;box-shadow:0 15px 40px #0008}
@@ -57,7 +55,7 @@ header{display:flex;justify-content:space-between;align-items:center;margin:12px
 .modal-box h2{font-size:21px;margin:0 0 20px}
 label{display:block;color:#b7aa8c;font-size:11px;margin:12px 0 5px;letter-spacing:1px}
 input{width:100%;padding:14px;background:#101012;border:1px solid #393631;border-radius:11px;color:white;font-size:16px}
-.cancel{width:100%;padding:13px;margin-top:8px;background:none;color:#aaa;border:0}
+.cancel{width:100%;padding:13px;margin-top:8px;background:none;color:#aaa;border:0;cursor:pointer}
 .person-details{flex:1;min-width:0}
 .person-details strong{font-size:14px}
 .person-details small{display:block;color:#89847c;font-size:11px;margin-top:5px}
@@ -67,25 +65,16 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 .notice{color:#89847c;font-size:11px;line-height:1.5;margin:10px 0 0}
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <header>
-<div class="logo">✦ CASH WALLET</div>
-<div class="profile">CW</div>
+  <div class="user-name" id="userName">Your Wallet</div>
+  <button class="profile" id="profileButton" type="button" aria-label="Account settings">👤</button>
 </header>
 
-<div class="cloud-panel">
-  <div class="cloud-top">
-    <div class="cloud-status" id="cloudStatus"><strong>●</strong> Checking cloud connection…</div>
-  </div>
-  <div class="cloud-email" id="cloudEmail">Sign in with Google to sync your wallet across devices.</div>
-  <div class="cloud-actions">
-    <button class="cloud-button" id="signInButton" type="button">Sign in with Google</button>
-    <button class="cloud-button" id="signOutButton" type="button" style="display:none">Sign out</button>
-  </div>
-  <p class="notice">Your wallet remains saved on this device too. Cloud sync starts after you sign in.</p>
-</div>
-
+<!-- WALLET -->
 <section id="wallet" class="page active">
 <p class="eyebrow">YOUR PERSONAL FINANCES</p>
 <div class="wallet">
@@ -107,6 +96,7 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <div id="recent"></div>
 </section>
 
+<!-- PAYCHECKS -->
 <section id="paychecks" class="page">
 <p class="eyebrow">YOUR INCOME</p>
 <div class="wallet">
@@ -123,6 +113,7 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <div id="paycheckList"></div>
 </section>
 
+<!-- OWED TO ME -->
 <section id="owed" class="page">
 <p class="eyebrow">MONEY PEOPLE OWE YOU</p>
 <div class="wallet">
@@ -135,6 +126,7 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <div id="owedList"></div>
 </section>
 
+<!-- I OWE -->
 <section id="owe" class="page">
 <p class="eyebrow">MONEY YOU OWE PEOPLE</p>
 <div class="wallet">
@@ -147,6 +139,7 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <div id="oweList"></div>
 </section>
 
+<!-- HISTORY -->
 <section id="history" class="page">
 <p class="eyebrow">YOUR FINANCIAL RECORDS</p>
 <div class="section-title"><h3>All Transactions</h3></div>
@@ -164,6 +157,7 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <button data-page="history" onclick="showPage('history')"><span>◷</span>History</button>
 </nav>
 
+<!-- ADD / EDIT MONEY MODAL -->
 <div class="modal" id="modal">
 <div class="modal-box">
 <h2 id="formTitle">Add Cash</h2>
@@ -178,6 +172,20 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 </div>
 </div>
 
+<!-- ACCOUNT / GOOGLE SIGN-IN MODAL -->
+<div class="modal" id="accountModal">
+<div class="modal-box">
+<h2>My Account</h2>
+<div class="cloud-status" id="cloudStatus"><strong>●</strong> Checking cloud connection…</div>
+<div class="cloud-email" id="cloudEmail">Sign in with Google to sync your wallet across devices.</div>
+<button class="cloud-button" id="signInButton" type="button">Sign in with Google</button>
+<button class="cloud-button" id="signOutButton" type="button" style="display:none">Sign out</button>
+<p class="notice">Your wallet remains saved on this device too. Cloud sync starts after you sign in.</p>
+<button class="cancel" type="button" onclick="closeAccount()">Close</button>
+</div>
+</div>
+
+<!-- Firebase compat SDKs -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -222,6 +230,20 @@ const money = n => "$" + Number(n || 0).toLocaleString("en-US", {
 const balance = () => transactions.reduce(
   (sum, transaction) => sum + (transaction.type === "income" ? Number(transaction.amount) : -Number(transaction.amount)), 0
 );
+
+function openAccount() {
+  document.getElementById("accountModal").style.display = "flex";
+}
+
+function closeAccount() {
+  document.getElementById("accountModal").style.display = "none";
+}
+
+document.getElementById("profileButton").addEventListener("click", openAccount);
+
+document.getElementById("accountModal").addEventListener("click", event => {
+  if (event.target.id === "accountModal") closeAccount();
+});
 
 function walletData() {
   return { transactions, paychecks, owed, owe };
@@ -288,10 +310,20 @@ function updateCloudStatus(message, signedIn = Boolean(currentUser)) {
   const email = document.getElementById("cloudEmail");
   const signIn = document.getElementById("signInButton");
   const signOut = document.getElementById("signOutButton");
+  const userName = document.getElementById("userName");
+
   status.textContent = message;
   email.textContent = currentUser ? currentUser.email : "Sign in with Google to sync your wallet across devices.";
+
   signIn.style.display = signedIn ? "none" : "block";
   signOut.style.display = signedIn ? "block" : "none";
+
+  if (currentUser) {
+    const fullName = currentUser.displayName || currentUser.email || "My Wallet";
+    userName.textContent = fullName.split(/\s+/)[0].split("@")[0];
+  } else {
+    userName.textContent = "Your Wallet";
+  }
 }
 
 function persist() {
@@ -363,6 +395,7 @@ async function initializeUserCloudSync(user) {
   currentUser = user;
   cloudReady = false;
   updateCloudStatus("● Preparing your secure wallet sync…", true);
+
   const ref = firebase.firestore()
     .collection("users").doc(user.uid)
     .collection("walletData").doc("current");
@@ -388,6 +421,7 @@ async function initializeUserCloudSync(user) {
         owed: safeArray(cloudData.owed),
         owe: safeArray(cloudData.owe)
       });
+
       if (mergedSignature !== cloudSignature) {
         await ref.set({
           ...merged,
@@ -408,6 +442,7 @@ async function initializeUserCloudSync(user) {
   }
 }
 
+/* Firebase project configuration */
 const firebaseConfig = {
   apiKey: "AIzaSyCoTkfff9UN8OLeB-z8a1xpSgKz4Pocq_E",
   authDomain: "cash-wallet-c002f.firebaseapp.com",
@@ -426,11 +461,13 @@ try {
   document.getElementById("signInButton").addEventListener("click", async () => {
     const button = document.getElementById("signInButton");
     button.disabled = true;
+
     try {
       const provider = new firebase.auth.GoogleAuthProvider();
       await auth.signInWithPopup(provider);
     } catch (error) {
       console.error("Google sign-in error:", error);
+
       if (error.code === "auth/popup-blocked" || error.code === "auth/popup-closed-by-user" || error.code === "auth/operation-not-supported-in-this-environment") {
         try {
           const provider = new firebase.auth.GoogleAuthProvider();
@@ -449,6 +486,7 @@ try {
 
   document.getElementById("signOutButton").addEventListener("click", async () => {
     if (!confirm("Sign out of Google? Your wallet data will remain saved on this device.")) return;
+
     try {
       if (unsubscribeWallet) unsubscribeWallet();
       unsubscribeWallet = null;
@@ -483,15 +521,18 @@ try {
 function showPage(id) {
   document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
   document.getElementById(id).classList.add("active");
+
   document.querySelectorAll(".nav button").forEach(button => {
     button.classList.toggle("active", button.dataset.page === id);
   });
+
   render();
   window.scrollTo(0, 0);
 }
 
 function openForm(type) {
   currentForm = type;
+
   const titles = {
     income: "Add Cash",
     expense: "Spend Money",
@@ -499,12 +540,15 @@ function openForm(type) {
     owed: "Someone Owes Me",
     owe: "I Owe Someone"
   };
+
   document.getElementById("formTitle").textContent = titles[type];
   document.getElementById("descriptionLabel").textContent =
     (type === "owed" || type === "owe") ? "PERSON'S NAME" : "DESCRIPTION";
+
   document.getElementById("description").placeholder =
     (type === "owed" || type === "owe") ? "Enter person's name" :
     type === "paycheck" ? "Job or income source" : "What is this for?";
+
   document.getElementById("amount").value = "";
   document.getElementById("description").value = "";
   document.getElementById("modal").style.display = "flex";
@@ -526,8 +570,10 @@ function addTransaction(type, amount, description) {
 
 document.getElementById("entryForm").addEventListener("submit", event => {
   event.preventDefault();
+
   const amount = Number(document.getElementById("amount").value);
   const description = document.getElementById("description").value.trim();
+
   if (!Number.isFinite(amount) || amount <= 0 || !description) return;
 
   if (currentForm === "expense" && amount > balance()) {
@@ -540,10 +586,12 @@ document.getElementById("entryForm").addEventListener("submit", event => {
 
   if (currentForm === "income") addTransaction("income", amount, description);
   if (currentForm === "expense") addTransaction("expense", amount, description);
+
   if (currentForm === "paycheck") {
     paychecks.unshift({ id, amount, source: description, date });
     addTransaction("income", amount, "Paycheck — " + description);
   }
+
   if (currentForm === "owed") owed.unshift({ id, name: description, amount, remaining: amount, date });
   if (currentForm === "owe") owe.unshift({ id, name: description, amount, remaining: amount, date });
 
@@ -558,24 +606,29 @@ function repay(type, id) {
 
   const value = prompt("How much money are you recording?");
   if (value === null) return;
+
   const amount = Number(value);
 
   if (!Number.isFinite(amount) || amount <= 0) {
     alert("Please enter a valid amount.");
     return;
   }
+
   if (amount > person.remaining) {
     alert("That amount is more than the remaining balance.");
     return;
   }
+
   if (type === "owe" && amount > balance()) {
     alert("You don't have enough money in your wallet.");
     return;
   }
 
   person.remaining = Math.round((person.remaining - amount) * 100) / 100;
+
   if (type === "owed") addTransaction("income", amount, "Repayment received — " + person.name);
   else addTransaction("expense", amount, "Repayment paid — " + person.name);
+
   persist();
 }
 
@@ -589,19 +642,26 @@ function makeEmpty(message) {
 function makeRow(icon, title, subtitle, amount, type) {
   const row = document.createElement("div");
   row.className = "transaction";
+
   const symbol = document.createElement("div");
   symbol.className = "tx-icon";
   symbol.textContent = icon;
+
   const info = document.createElement("div");
   info.className = "tx-info";
+
   const strong = document.createElement("strong");
   strong.textContent = title;
+
   const small = document.createElement("small");
   small.textContent = subtitle;
+
   info.append(strong, small);
+
   const value = document.createElement("div");
   value.className = "amount " + (type === "income" ? "green" : "red");
   value.textContent = (type === "income" ? "+" : "−") + money(amount);
+
   row.append(symbol, info, value);
   return row;
 }
@@ -609,19 +669,26 @@ function makeRow(icon, title, subtitle, amount, type) {
 function makePerson(person, type) {
   const row = document.createElement("div");
   row.className = "person";
+
   const info = document.createElement("div");
   info.className = "person-details";
+
   const name = document.createElement("strong");
   name.textContent = person.name;
+
   const detail = document.createElement("small");
   detail.textContent = "Original: " + money(person.amount) + " · Remaining: " + money(person.remaining);
+
   info.append(name, detail);
+
   const actions = document.createElement("div");
   actions.className = "person-actions";
+
   const value = document.createElement("strong");
   value.className = type === "owed" ? "green" : "red";
   value.textContent = money(person.remaining);
   actions.append(value);
+
   if (person.remaining > 0) {
     const button = document.createElement("button");
     button.className = "pay";
@@ -634,6 +701,7 @@ function makePerson(person, type) {
     paid.textContent = "PAID";
     actions.append(paid);
   }
+
   row.append(info, actions);
   return row;
 }
@@ -658,10 +726,12 @@ function render() {
 
   const now = new Date();
   const month = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+
   const monthly = paychecks.filter(paycheck => {
     const date = new Date(paycheck.date);
     return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") === month;
   }).reduce((sum, paycheck) => sum + Number(paycheck.amount || 0), 0);
+
   const all = paychecks.reduce((sum, paycheck) => sum + Number(paycheck.amount || 0), 0);
 
   document.getElementById("monthIncome").textContent = money(monthly);
@@ -688,6 +758,7 @@ function render() {
     transactions.slice(0, 5).forEach(transaction => {
       recent.append(makeRow(transaction.type === "income" ? "＋" : "−", transaction.description, dateText(transaction.date), transaction.amount, transaction.type));
     });
+
     transactions.forEach(transaction => {
       history.append(makeRow(transaction.type === "income" ? "＋" : "−", transaction.description, dateText(transaction.date), transaction.amount, transaction.type));
     });

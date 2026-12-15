@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0d">
 <title>Cash Wallet</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b0b0d;color:#f5f2eb;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:20px 16px 100px}
@@ -63,18 +62,36 @@ input{width:100%;padding:14px;background:#101012;border:1px solid #393631;border
 .pay{background:#282116;border:1px solid #78623a;color:#e3c47e;padding:8px 10px;border-radius:9px;font-size:11px}
 footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spacing:1px}
 .notice{color:#89847c;font-size:11px;line-height:1.5;margin:10px 0 0}
+.search{margin:10px 0 15px}
+.search input{font-size:14px}
+.overview{background:#171719;border:1px solid #39332a;border-radius:15px;padding:16px;margin:15px 0}
+.overview h3{font-size:15px;margin:0 0 13px}
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.overview-grid small{display:block;color:#999184;font-size:10px;letter-spacing:1px}
+.overview-grid strong{display:block;font-size:17px;margin-top:6px}
+.quick-subtract{width:100%;border:1px solid #78623a;border-radius:12px;background:#211b12;color:#e3c47e;padding:14px;font-size:13px;font-weight:700;margin:0 0 10px;cursor:pointer}
+.recurring{background:#171719;border:1px solid #39332a;border-radius:15px;padding:16px;margin:18px 0}
+.recurring h3{font-size:15px;margin:0 0 8px}
+.recurring p{font-size:11px;color:#999184;line-height:1.5}
+.recurring input{margin:5px 0}
+.undo-toast{display:none;position:fixed;bottom:85px;left:16px;right:16px;max-width:450px;margin:auto;background:#282116;border:1px solid #78623a;border-radius:13px;padding:13px 15px;z-index:12;align-items:center;justify-content:space-between;box-shadow:0 8px 25px #0009}
+.undo-toast span{font-size:13px;color:#eee}
+.undo-toast button{background:none;border:0;color:#e3c47e;font-weight:750;font-size:13px;padding:8px}
+.lock-screen{display:none;position:fixed;inset:0;background:#0b0b0d;z-index:30;align-items:center;justify-content:center;padding:25px}
+.lock-box{width:100%;max-width:350px;text-align:center}
+.lock-box h1{font-size:26px;color:#d5b36a}
+.lock-box p{color:#999;font-size:13px}
+.lock-box input{text-align:center;letter-spacing:8px;margin:15px 0}
+.hold-hint{font-size:10px;color:#777;margin:5px 0 12px}
 </style>
 </head>
-
 <body>
 <div class="app">
-
 <header>
   <div class="user-name" id="userName">Your Wallet</div>
   <button class="profile" id="profileButton" type="button" aria-label="Account settings">👤</button>
 </header>
 
-<!-- WALLET -->
 <section id="wallet" class="page active">
 <p class="eyebrow">YOUR PERSONAL FINANCES</p>
 <div class="wallet">
@@ -92,11 +109,23 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <button class="action" onclick="openForm('paycheck')"><span>💼</span>Add Paycheck</button>
 <button class="action" onclick="showPage('paychecks')"><span>▤</span>My Earnings</button>
 </div>
+<button class="quick-subtract" onclick="quickSubtract()">− Quick Subtract (no transaction record)</button>
+
+<div class="overview">
+<h3>Monthly Overview</h3>
+<div class="overview-grid">
+<div><small>INCOME THIS MONTH</small><strong class="green" id="overviewIncome">$0.00</strong></div>
+<div><small>SPENDING THIS MONTH</small><strong class="red" id="overviewSpending">$0.00</strong></div>
+<div><small>NET THIS MONTH</small><strong class="gold" id="overviewNet">$0.00</strong></div>
+<div><small>PAYCHECKS</small><strong id="overviewPaychecks">0</strong></div>
+</div>
+</div>
+
 <div class="section-title"><h3>Recent Activity</h3><span class="muted" id="count">0 transactions</span></div>
+<div class="hold-hint">Press and hold a transaction for 1 second to delete it.</div>
 <div id="recent"></div>
 </section>
 
-<!-- PAYCHECKS -->
 <section id="paychecks" class="page">
 <p class="eyebrow">YOUR INCOME</p>
 <div class="wallet">
@@ -109,11 +138,23 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <div class="stat"><small>PAYCHECKS RECEIVED</small><strong id="paycheckCount">0</strong></div>
 </div>
 <button class="primary" onclick="openForm('paycheck')">＋ Record a Paycheck</button>
+
+<div class="recurring">
+<h3>Weekly Recurring Paycheck</h3>
+<p>Set your usual paycheck amount and source. Cash Wallet will remind you to add it when you open the app each week. It will not add money automatically.</p>
+<label>WEEKLY AMOUNT ($)</label>
+<input id="recurringAmount" type="number" min="0.01" step="0.01" placeholder="Example: 500">
+<label>PAYCHECK SOURCE</label>
+<input id="recurringSource" type="text" maxlength="100" placeholder="Job or income source">
+<button class="secondary" onclick="saveRecurring()">Save Weekly Paycheck Settings</button>
+<button class="secondary" onclick="disableRecurring()">Turn Off Weekly Paycheck</button>
+</div>
+
 <div class="section-title"><h3>Paycheck History</h3></div>
+<div class="hold-hint">Press and hold a paycheck for 1 second to delete it.</div>
 <div id="paycheckList"></div>
 </section>
 
-<!-- OWED TO ME -->
 <section id="owed" class="page">
 <p class="eyebrow">MONEY PEOPLE OWE YOU</p>
 <div class="wallet">
@@ -126,7 +167,6 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <div id="owedList"></div>
 </section>
 
-<!-- I OWE -->
 <section id="owe" class="page">
 <p class="eyebrow">MONEY YOU OWE PEOPLE</p>
 <div class="wallet">
@@ -139,13 +179,13 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <div id="oweList"></div>
 </section>
 
-<!-- HISTORY -->
 <section id="history" class="page">
 <p class="eyebrow">YOUR FINANCIAL RECORDS</p>
 <div class="section-title"><h3>All Transactions</h3></div>
+<div class="search"><input id="transactionSearch" type="search" placeholder="Search by name, amount or description..." oninput="renderHistory()"></div>
+<div class="hold-hint">Press and hold a transaction for 1 second to delete it.</div>
 <div id="historyList"></div>
 </section>
-
 <footer>CASH WALLET · YOUR MONEY, YOUR CONTROL</footer>
 </div>
 
@@ -157,7 +197,6 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <button data-page="history" onclick="showPage('history')"><span>◷</span>History</button>
 </nav>
 
-<!-- ADD / EDIT MONEY MODAL -->
 <div class="modal" id="modal">
 <div class="modal-box">
 <h2 id="formTitle">Add Cash</h2>
@@ -172,7 +211,6 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 </div>
 </div>
 
-<!-- ACCOUNT / GOOGLE SIGN-IN MODAL -->
 <div class="modal" id="accountModal">
 <div class="modal-box">
 <h2>My Account</h2>
@@ -180,603 +218,514 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <div class="cloud-email" id="cloudEmail">Sign in with Google to sync your wallet across devices.</div>
 <button class="cloud-button" id="signInButton" type="button">Sign in with Google</button>
 <button class="cloud-button" id="signOutButton" type="button" style="display:none">Sign out</button>
+<div class="section-title"><h3>App Lock</h3></div>
+<p class="notice">Set a passcode to lock Cash Wallet on this device.</p>
+<label>NEW PASSCODE</label>
+<input id="newPasscode" type="password" inputmode="numeric" maxlength="8" placeholder="4–8 digits">
+<button class="cloud-button" onclick="setAppPasscode()">Set / Change Passcode</button>
+<button class="cloud-button" onclick="removeAppPasscode()">Turn Off App Lock</button>
+<button class="cloud-button" onclick="lockApp()">Lock App Now</button>
+<p class="notice">Your passcode lock is stored on this device. It is separate from your Google account.</p>
 <p class="notice">Your wallet remains saved on this device too. Cloud sync starts after you sign in.</p>
 <button class="cancel" type="button" onclick="closeAccount()">Close</button>
 </div>
 </div>
 
-<!-- Firebase compat SDKs -->
+<div class="undo-toast" id="undoToast">
+<span id="undoMessage">Action saved</span>
+<button onclick="undoLastAction()">UNDO</button>
+</div>
+
+<div class="lock-screen" id="lockScreen">
+<div class="lock-box">
+<h1>Cash Wallet</h1>
+<p>Your wallet is locked. Enter your passcode to continue.</p>
+<input id="unlockPasscode" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
+<button class="primary" onclick="unlockApp()">Unlock Wallet</button>
+</div>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-
 <script>
 "use strict";
 
 const STORAGE_KEYS = {
-  transactions: "cashWalletTransactions",
-  paychecks: "cashWalletPaychecks",
-  owed: "cashWalletOwed",
-  owe: "cashWalletOwe"
+ transactions:"cashWalletTransactions",
+ paychecks:"cashWalletPaychecks",
+ owed:"cashWalletOwed",
+ owe:"cashWalletOwe",
+ recurring:"cashWalletRecurring"
 };
 
 const load = key => {
-  try {
-    const value = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(value) ? value : [];
-  } catch (error) {
-    console.error("Could not read local wallet data:", error);
-    return [];
-  }
+ try {
+  const value=JSON.parse(localStorage.getItem(key)||"[]");
+  return value;
+ } catch(error) { console.error(error); return []; }
 };
 
-let transactions = load(STORAGE_KEYS.transactions);
-let paychecks = load(STORAGE_KEYS.paychecks);
-let owed = load(STORAGE_KEYS.owed);
-let owe = load(STORAGE_KEYS.owe);
-let currentForm = "";
-let currentUser = null;
-let cloudReady = false;
-let applyingCloudData = false;
-let cloudWriteTimer = null;
-let unsubscribeWallet = null;
-let lastCloudSignature = "";
+let transactions=Array.isArray(load(STORAGE_KEYS.transactions))?load(STORAGE_KEYS.transactions):[];
+let paychecks=Array.isArray(load(STORAGE_KEYS.paychecks))?load(STORAGE_KEYS.paychecks):[];
+let owed=Array.isArray(load(STORAGE_KEYS.owed))?load(STORAGE_KEYS.owed):[];
+let owe=Array.isArray(load(STORAGE_KEYS.owe))?load(STORAGE_KEYS.owe):[];
+let recurring=load(STORAGE_KEYS.recurring)||{};
+let currentForm="";
+let currentUser=null;
+let cloudReady=false;
+let applyingCloudData=false;
+let cloudWriteTimer=null;
+let unsubscribeWallet=null;
+let undoSnapshot=null;
+let undoTimer=null;
+let holdTimer=null;
+let holdTriggered=false;
 
-const money = n => "$" + Number(n || 0).toLocaleString("en-US", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
-});
+const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const balance=()=>transactions.reduce((sum,t)=>sum+(t.type==="income"?Number(t.amount):-Number(t.amount)),0);
+const safeArray=value=>Array.isArray(value)?value:[];
 
-const balance = () => transactions.reduce(
-  (sum, transaction) => sum + (transaction.type === "income" ? Number(transaction.amount) : -Number(transaction.amount)), 0
-);
-
-function openAccount() {
-  document.getElementById("accountModal").style.display = "flex";
+function snapshotData(){
+ return JSON.stringify({transactions,paychecks,owed,owe,recurring});
+}
+function restoreSnapshot(snapshot){
+ const data=JSON.parse(snapshot);
+ transactions=data.transactions||[];
+ paychecks=data.paychecks||[];
+ owed=data.owed||[];
+ owe=data.owe||[];
+ recurring=data.recurring||{};
+ saveLocalOnly();
+ render();
+ if(currentUser&&cloudReady)scheduleCloudSave();
+}
+function beginUndo(message){
+ undoSnapshot=snapshotData();
+ clearTimeout(undoTimer);
+ document.getElementById("undoMessage").textContent=message;
+ document.getElementById("undoToast").style.display="flex";
+ undoTimer=setTimeout(()=>{
+  undoSnapshot=null;
+  document.getElementById("undoToast").style.display="none";
+ },8000);
+}
+function undoLastAction(){
+ if(!undoSnapshot)return;
+ const previous=undoSnapshot;
+ undoSnapshot=null;
+ clearTimeout(undoTimer);
+ document.getElementById("undoToast").style.display="none";
+ restoreSnapshot(previous);
+}
+function persist(){
+ saveLocalOnly();
+ render();
+ if(currentUser&&cloudReady&&!applyingCloudData)scheduleCloudSave();
+}
+function saveLocalOnly(){
+ localStorage.setItem(STORAGE_KEYS.transactions,JSON.stringify(transactions));
+ localStorage.setItem(STORAGE_KEYS.paychecks,JSON.stringify(paychecks));
+ localStorage.setItem(STORAGE_KEYS.owed,JSON.stringify(owed));
+ localStorage.setItem(STORAGE_KEYS.owe,JSON.stringify(owe));
+ localStorage.setItem(STORAGE_KEYS.recurring,JSON.stringify(recurring));
+}
+function walletData(){return {transactions,paychecks,owed,owe,recurring};}
+function recordKey(record){return record&&record.id!==undefined?String(record.id):JSON.stringify(record);}
+function mergeLists(localList,cloudList){
+ const merged=[],seen=new Set();
+ [...safeArray(cloudList),...safeArray(localList)].forEach(item=>{
+  const key=recordKey(item);
+  if(!seen.has(key)){seen.add(key);merged.push(item);}
+ });
+ return merged;
+}
+function mergeWalletData(localData,cloudData){
+ return {
+  transactions:mergeLists(localData.transactions,cloudData.transactions),
+  paychecks:mergeLists(localData.paychecks,cloudData.paychecks),
+  owed:mergeLists(localData.owed,cloudData.owed),
+  owe:mergeLists(localData.owe,cloudData.owe),
+  recurring:localData.recurring&&localData.recurring.enabled?localData.recurring:(cloudData.recurring||localData.recurring||{})
+ };
+}
+function signature(data){return JSON.stringify(data);}
+function setWalletData(data){
+ transactions=safeArray(data.transactions);
+ paychecks=safeArray(data.paychecks);
+ owed=safeArray(data.owed);
+ owe=safeArray(data.owe);
+ recurring=data.recurring||{};
+ saveLocalOnly();
+ render();
 }
 
-function closeAccount() {
-  document.getElementById("accountModal").style.display = "none";
+function openAccount(){document.getElementById("accountModal").style.display="flex";}
+function closeAccount(){document.getElementById("accountModal").style.display="none";}
+document.getElementById("profileButton").addEventListener("click",openAccount);
+document.getElementById("accountModal").addEventListener("click",e=>{if(e.target.id==="accountModal")closeAccount();});
+
+function updateCloudStatus(message,signedIn=Boolean(currentUser)){
+ document.getElementById("cloudStatus").textContent=message;
+ document.getElementById("cloudEmail").textContent=currentUser?currentUser.email:"Sign in with Google to sync your wallet across devices.";
+ document.getElementById("signInButton").style.display=signedIn?"none":"block";
+ document.getElementById("signOutButton").style.display=signedIn?"block":"none";
+ if(currentUser){
+  const fullName=currentUser.displayName||currentUser.email||"My Wallet";
+  document.getElementById("userName").textContent=fullName.split(/\s+/)[0].split("@")[0];
+ }else document.getElementById("userName").textContent="Your Wallet";
 }
-
-document.getElementById("profileButton").addEventListener("click", openAccount);
-
-document.getElementById("accountModal").addEventListener("click", event => {
-  if (event.target.id === "accountModal") closeAccount();
-});
-
-function walletData() {
-  return { transactions, paychecks, owed, owe };
+function scheduleCloudSave(){clearTimeout(cloudWriteTimer);cloudWriteTimer=setTimeout(saveToCloud,700);}
+async function saveToCloud(){
+ if(!currentUser||!cloudReady||applyingCloudData)return;
+ const data=walletData();
+ try{
+  await firebase.firestore().collection("users").doc(currentUser.uid).collection("walletData").doc("current")
+   .set({...data,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  updateCloudStatus("● Synced to your Google account");
+ }catch(error){
+  console.error(error);
+  updateCloudStatus("● Cloud sync issue — your data is still saved on this device");
+ }
 }
-
-function safeArray(value) {
-  return Array.isArray(value) ? value : [];
-}
-
-function recordKey(record) {
-  if (record && record.id !== undefined && record.id !== null) return String(record.id);
-  return JSON.stringify(record);
-}
-
-function mergeLists(localList, cloudList) {
-  const merged = [];
-  const seen = new Set();
-  [...safeArray(cloudList), ...safeArray(localList)].forEach(item => {
-    const key = recordKey(item);
-    if (!seen.has(key)) {
-      seen.add(key);
-      merged.push(item);
-    }
-  });
-  return merged;
-}
-
-function mergeWalletData(localData, cloudData) {
-  return {
-    transactions: mergeLists(localData.transactions, cloudData.transactions),
-    paychecks: mergeLists(localData.paychecks, cloudData.paychecks),
-    owed: mergeLists(localData.owed, cloudData.owed),
-    owe: mergeLists(localData.owe, cloudData.owe)
-  };
-}
-
-function signature(data) {
-  return JSON.stringify({
-    transactions: data.transactions,
-    paychecks: data.paychecks,
-    owed: data.owed,
-    owe: data.owe
-  });
-}
-
-function setWalletData(data) {
-  transactions = safeArray(data.transactions);
-  paychecks = safeArray(data.paychecks);
-  owed = safeArray(data.owed);
-  owe = safeArray(data.owe);
-  saveLocalOnly();
-  render();
-}
-
-function saveLocalOnly() {
-  localStorage.setItem(STORAGE_KEYS.transactions, JSON.stringify(transactions));
-  localStorage.setItem(STORAGE_KEYS.paychecks, JSON.stringify(paychecks));
-  localStorage.setItem(STORAGE_KEYS.owed, JSON.stringify(owed));
-  localStorage.setItem(STORAGE_KEYS.owe, JSON.stringify(owe));
-}
-
-function updateCloudStatus(message, signedIn = Boolean(currentUser)) {
-  const status = document.getElementById("cloudStatus");
-  const email = document.getElementById("cloudEmail");
-  const signIn = document.getElementById("signInButton");
-  const signOut = document.getElementById("signOutButton");
-  const userName = document.getElementById("userName");
-
-  status.textContent = message;
-  email.textContent = currentUser ? currentUser.email : "Sign in with Google to sync your wallet across devices.";
-
-  signIn.style.display = signedIn ? "none" : "block";
-  signOut.style.display = signedIn ? "block" : "none";
-
-  if (currentUser) {
-    const fullName = currentUser.displayName || currentUser.email || "My Wallet";
-    userName.textContent = fullName.split(/\s+/)[0].split("@")[0];
-  } else {
-    userName.textContent = "Your Wallet";
+function startCloudListener(){
+ if(unsubscribeWallet)unsubscribeWallet();
+ const ref=firebase.firestore().collection("users").doc(currentUser.uid).collection("walletData").doc("current");
+ unsubscribeWallet=ref.onSnapshot(snapshot=>{
+  if(!snapshot.exists)return;
+  const cloudData=snapshot.data()||{};
+  const localData=walletData();
+  const merged=mergeWalletData(localData,cloudData);
+  if(signature(merged)!==signature(localData)){
+   applyingCloudData=true;setWalletData(merged);applyingCloudData=false;
   }
+  if(signature(merged)!==signature(cloudData))scheduleCloudSave();
+  else updateCloudStatus("● Synced to your Google account");
+ },error=>{
+  console.error(error);updateCloudStatus("● Cloud sync issue — local data is safe");
+ });
 }
-
-function persist() {
-  saveLocalOnly();
-  render();
-  if (currentUser && cloudReady && !applyingCloudData) scheduleCloudSave();
-}
-
-function scheduleCloudSave() {
-  clearTimeout(cloudWriteTimer);
-  cloudWriteTimer = setTimeout(saveToCloud, 700);
-}
-
-async function saveToCloud() {
-  if (!currentUser || !cloudReady || applyingCloudData) return;
-  const data = walletData();
-  const currentSignature = signature(data);
-  try {
-    await firebase.firestore()
-      .collection("users").doc(currentUser.uid)
-      .collection("walletData").doc("current")
-      .set({ ...data, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-    lastCloudSignature = currentSignature;
-    updateCloudStatus("● Synced to your Google account");
-  } catch (error) {
-    console.error("Cloud save failed:", error);
-    updateCloudStatus("● Cloud sync issue — your data is still saved on this device");
+async function initializeUserCloudSync(user){
+ currentUser=user;cloudReady=false;updateCloudStatus("● Preparing your secure wallet sync…",true);
+ const ref=firebase.firestore().collection("users").doc(user.uid).collection("walletData").doc("current");
+ try{
+  const snapshot=await ref.get();
+  const localData=walletData();
+  if(!snapshot.exists){
+   await ref.set({...localData,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  }else{
+   const merged=mergeWalletData(localData,snapshot.data()||{});
+   setWalletData(merged);
+   await ref.set({...merged,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   }
+  cloudReady=true;updateCloudStatus("● Synced to your Google account",true);startCloudListener();
+ }catch(error){
+  console.error(error);cloudReady=false;
+  updateCloudStatus("● Could not sync — your local wallet is safe",true);
+  alert("Google sign-in worked, but Cash Wallet could not sync. Your data is still saved on this device.");
+ }
 }
-
-function startCloudListener() {
-  if (unsubscribeWallet) unsubscribeWallet();
-  const ref = firebase.firestore()
-    .collection("users").doc(currentUser.uid)
-    .collection("walletData").doc("current");
-
-  unsubscribeWallet = ref.onSnapshot(snapshot => {
-    if (!snapshot.exists) return;
-    const cloudData = snapshot.data() || {};
-    const localData = walletData();
-    const merged = mergeWalletData(localData, cloudData);
-    const mergedSignature = signature(merged);
-    const cloudSignature = signature({
-      transactions: safeArray(cloudData.transactions),
-      paychecks: safeArray(cloudData.paychecks),
-      owed: safeArray(cloudData.owed),
-      owe: safeArray(cloudData.owe)
-    });
-
-    if (mergedSignature !== signature(localData)) {
-      applyingCloudData = true;
-      setWalletData(merged);
-      applyingCloudData = false;
-    }
-
-    if (mergedSignature !== cloudSignature) {
-      scheduleCloudSave();
-    } else {
-      lastCloudSignature = mergedSignature;
-      updateCloudStatus("● Synced to your Google account");
-    }
-  }, error => {
-    console.error("Cloud listener failed:", error);
-    updateCloudStatus("● Cloud sync issue — local data is safe");
-  });
-}
-
-async function initializeUserCloudSync(user) {
-  currentUser = user;
-  cloudReady = false;
-  updateCloudStatus("● Preparing your secure wallet sync…", true);
-
-  const ref = firebase.firestore()
-    .collection("users").doc(user.uid)
-    .collection("walletData").doc("current");
-
-  try {
-    const snapshot = await ref.get();
-    const localData = walletData();
-
-    if (!snapshot.exists) {
-      await ref.set({
-        ...localData,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-      lastCloudSignature = signature(localData);
-    } else {
-      const cloudData = snapshot.data() || {};
-      const merged = mergeWalletData(localData, cloudData);
-      setWalletData(merged);
-      const mergedSignature = signature(merged);
-      const cloudSignature = signature({
-        transactions: safeArray(cloudData.transactions),
-        paychecks: safeArray(cloudData.paychecks),
-        owed: safeArray(cloudData.owed),
-        owe: safeArray(cloudData.owe)
-      });
-
-      if (mergedSignature !== cloudSignature) {
-        await ref.set({
-          ...merged,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      }
-      lastCloudSignature = mergedSignature;
-    }
-
-    cloudReady = true;
-    updateCloudStatus("● Synced to your Google account", true);
-    startCloudListener();
-  } catch (error) {
-    console.error("Initial cloud sync failed:", error);
-    cloudReady = false;
-    updateCloudStatus("● Could not sync — your local wallet is safe", true);
-    alert("Google sign-in worked, but Cash Wallet could not sync with Firebase. Your data is still saved on this device. Please check your internet connection and Firebase settings.");
-  }
-}
-
-/* Firebase project configuration */
-const firebaseConfig = {
-  apiKey: "AIzaSyCoTkfff9UN8OLeB-z8a1xpSgKz4Pocq_E",
-  authDomain: "cash-wallet-c002f.firebaseapp.com",
-  projectId: "cash-wallet-c002f",
-  storageBucket: "cash-wallet-c002f.firebasestorage.app",
-  messagingSenderId: "915452433388",
-  appId: "1:915452433388:web:fd22c24984641e85cee6c9",
-  measurementId: "G-PZVQ3MX2YS"
+const firebaseConfig={
+ apiKey:"AIzaSyCoTkfff9UN8OLeB-z8a1xpSgKz4Pocq_E",
+ authDomain:"cash-wallet-c002f.firebaseapp.com",
+ projectId:"cash-wallet-c002f",
+ storageBucket:"cash-wallet-c002f.firebasestorage.app",
+ messagingSenderId:"915452433388",
+ appId:"1:915452433388:web:fd22c24984641e85cee6c9",
+ measurementId:"G-PZVQ3MX2YS"
 };
-
-try {
-  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-  const auth = firebase.auth();
-  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
-
-  document.getElementById("signInButton").addEventListener("click", async () => {
-    const button = document.getElementById("signInButton");
-    button.disabled = true;
-
-    try {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      await auth.signInWithPopup(provider);
-    } catch (error) {
-      console.error("Google sign-in error:", error);
-
-      if (error.code === "auth/popup-blocked" || error.code === "auth/popup-closed-by-user" || error.code === "auth/operation-not-supported-in-this-environment") {
-        try {
-          const provider = new firebase.auth.GoogleAuthProvider();
-          await auth.signInWithRedirect(provider);
-        } catch (redirectError) {
-          console.error("Google redirect sign-in error:", redirectError);
-          alert("Google sign-in could not open. Please try again in Safari and make sure pop-ups are allowed.");
-        }
-      } else {
-        alert("Google sign-in failed: " + (error.message || error.code || "Please try again."));
-      }
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  document.getElementById("signOutButton").addEventListener("click", async () => {
-    if (!confirm("Sign out of Google? Your wallet data will remain saved on this device.")) return;
-
-    try {
-      if (unsubscribeWallet) unsubscribeWallet();
-      unsubscribeWallet = null;
-      cloudReady = false;
-      await auth.signOut();
-    } catch (error) {
-      alert("Could not sign out. Please try again.");
-    }
-  });
-
-  auth.getRedirectResult().catch(error => {
-    console.error("Google redirect result:", error);
-    if (error) alert("Google sign-in did not finish: " + (error.message || error.code));
-  });
-
-  auth.onAuthStateChanged(user => {
-    if (user) {
-      initializeUserCloudSync(user);
-    } else {
-      if (unsubscribeWallet) unsubscribeWallet();
-      unsubscribeWallet = null;
-      currentUser = null;
-      cloudReady = false;
-      updateCloudStatus("● Saved on this device — not signed in", false);
-    }
-  });
-} catch (error) {
-  console.error("Firebase initialization error:", error);
-  updateCloudStatus("● Firebase could not start — local wallet is available", false);
-}
-
-function showPage(id) {
-  document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-
-  document.querySelectorAll(".nav button").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === id);
-  });
-
-  render();
-  window.scrollTo(0, 0);
-}
-
-function openForm(type) {
-  currentForm = type;
-
-  const titles = {
-    income: "Add Cash",
-    expense: "Spend Money",
-    paycheck: "Record Paycheck",
-    owed: "Someone Owes Me",
-    owe: "I Owe Someone"
-  };
-
-  document.getElementById("formTitle").textContent = titles[type];
-  document.getElementById("descriptionLabel").textContent =
-    (type === "owed" || type === "owe") ? "PERSON'S NAME" : "DESCRIPTION";
-
-  document.getElementById("description").placeholder =
-    (type === "owed" || type === "owe") ? "Enter person's name" :
-    type === "paycheck" ? "Job or income source" : "What is this for?";
-
-  document.getElementById("amount").value = "";
-  document.getElementById("description").value = "";
-  document.getElementById("modal").style.display = "flex";
-}
-
-function closeForm() {
-  document.getElementById("modal").style.display = "none";
-}
-
-function addTransaction(type, amount, description) {
-  transactions.unshift({
-    id: Date.now().toString() + Math.random(),
-    type,
-    amount,
-    description,
-    date: new Date().toISOString()
-  });
-}
-
-document.getElementById("entryForm").addEventListener("submit", event => {
-  event.preventDefault();
-
-  const amount = Number(document.getElementById("amount").value);
-  const description = document.getElementById("description").value.trim();
-
-  if (!Number.isFinite(amount) || amount <= 0 || !description) return;
-
-  if (currentForm === "expense" && amount > balance()) {
-    alert("You don't have enough money in your wallet.");
-    return;
+try{
+ if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+ const auth=firebase.auth();
+ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
+ document.getElementById("signInButton").addEventListener("click",async()=>{
+  const button=document.getElementById("signInButton");button.disabled=true;
+  try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());}
+  catch(error){
+   console.error(error);
+   if(["auth/popup-blocked","auth/popup-closed-by-user","auth/operation-not-supported-in-this-environment"].includes(error.code)){
+    try{await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());}
+    catch(e){alert("Google sign-in could not open. Please try again in Safari.");}
+   }else alert("Google sign-in failed: "+(error.message||error.code));
+  }finally{button.disabled=false;}
+ });
+ document.getElementById("signOutButton").addEventListener("click",async()=>{
+  if(!confirm("Sign out of Google? Your wallet data will remain saved on this device."))return;
+  try{if(unsubscribeWallet)unsubscribeWallet();unsubscribeWallet=null;cloudReady=false;await auth.signOut();}
+  catch(e){alert("Could not sign out. Please try again.");}
+ });
+ auth.getRedirectResult().catch(error=>{if(error)alert("Google sign-in did not finish: "+(error.message||error.code));});
+ auth.onAuthStateChanged(user=>{
+  if(user)initializeUserCloudSync(user);
+  else{
+   if(unsubscribeWallet)unsubscribeWallet();
+   unsubscribeWallet=null;currentUser=null;cloudReady=false;
+   updateCloudStatus("● Saved on this device — not signed in",false);
   }
+ });
+}catch(error){console.error(error);updateCloudStatus("● Firebase could not start — local wallet is available",false);}
 
-  const id = Date.now().toString() + Math.random();
-  const date = new Date().toISOString();
-
-  if (currentForm === "income") addTransaction("income", amount, description);
-  if (currentForm === "expense") addTransaction("expense", amount, description);
-
-  if (currentForm === "paycheck") {
-    paychecks.unshift({ id, amount, source: description, date });
-    addTransaction("income", amount, "Paycheck — " + description);
-  }
-
-  if (currentForm === "owed") owed.unshift({ id, name: description, amount, remaining: amount, date });
-  if (currentForm === "owe") owe.unshift({ id, name: description, amount, remaining: amount, date });
-
-  persist();
-  closeForm();
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ render();window.scrollTo(0,0);
+}
+function openForm(type){
+ currentForm=type;
+ const titles={income:"Add Cash",expense:"Spend Money",paycheck:"Record Paycheck",owed:"Someone Owes Me",owe:"I Owe Someone"};
+ document.getElementById("formTitle").textContent=titles[type];
+ document.getElementById("descriptionLabel").textContent=(type==="owed"||type==="owe")?"PERSON'S NAME":"DESCRIPTION";
+ document.getElementById("description").placeholder=(type==="owed"||type==="owe")?"Enter person's name":type==="paycheck"?"Job or income source":"What is this for?";
+ document.getElementById("amount").value="";
+ document.getElementById("description").value="";
+ document.getElementById("modal").style.display="flex";
+}
+function closeForm(){document.getElementById("modal").style.display="none";}
+function addTransaction(type,amount,description,paycheckId=null){
+ transactions.unshift({id:Date.now().toString()+Math.random(),type,amount,description,date:new Date().toISOString(),paycheckId});
+}
+document.getElementById("entryForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const amount=Number(document.getElementById("amount").value);
+ const description=document.getElementById("description").value.trim();
+ if(!Number.isFinite(amount)||amount<=0||!description)return;
+ if(currentForm==="expense"&&amount>balance()){alert("You don't have enough money in your wallet.");return;}
+ beginUndo("Saved. You can undo this action.");
+ const id=Date.now().toString()+Math.random(),date=new Date().toISOString();
+ if(currentForm==="income")addTransaction("income",amount,description);
+ if(currentForm==="expense")addTransaction("expense",amount,description);
+ if(currentForm==="paycheck"){
+  paychecks.unshift({id,amount,source:description,date});
+  addTransaction("income",amount,"Paycheck — "+description,id);
+ }
+ if(currentForm==="owed")owed.unshift({id,name:description,amount,remaining:amount,date});
+ if(currentForm==="owe")owe.unshift({id,name:description,amount,remaining:amount,date});
+ persist();closeForm();
 });
-
-function repay(type, id) {
-  const list = type === "owed" ? owed : owe;
-  const person = list.find(item => item.id === id);
-  if (!person) return;
-
-  const value = prompt("How much money are you recording?");
-  if (value === null) return;
-
-  const amount = Number(value);
-
-  if (!Number.isFinite(amount) || amount <= 0) {
-    alert("Please enter a valid amount.");
-    return;
-  }
-
-  if (amount > person.remaining) {
-    alert("That amount is more than the remaining balance.");
-    return;
-  }
-
-  if (type === "owe" && amount > balance()) {
-    alert("You don't have enough money in your wallet.");
-    return;
-  }
-
-  person.remaining = Math.round((person.remaining - amount) * 100) / 100;
-
-  if (type === "owed") addTransaction("income", amount, "Repayment received — " + person.name);
-  else addTransaction("expense", amount, "Repayment paid — " + person.name);
-
-  persist();
+function quickSubtract(){
+ const value=prompt("How much would you like to subtract from your wallet? This will not appear in transaction history.");
+ if(value===null)return;
+ const amount=Number(value);
+ if(!Number.isFinite(amount)||amount<=0){alert("Please enter a valid amount.");return;}
+ if(amount>balance()){alert("You don't have enough money in your wallet.");return;}
+ beginUndo("Quick Subtract completed.");
+ addTransaction("expense",amount,"Quick Subtract");
+ const item=transactions[0];item.hiddenFromHistory=true;
+ persist();
+}
+function repay(type,id){
+ const list=type==="owed"?owed:owe;
+ const person=list.find(item=>item.id===id);if(!person)return;
+ const value=prompt("How much money are you recording?");
+ if(value===null)return;
+ const amount=Number(value);
+ if(!Number.isFinite(amount)||amount<=0){alert("Please enter a valid amount.");return;}
+ if(amount>person.remaining){alert("That amount is more than the remaining balance.");return;}
+ if(type==="owe"&&amount>balance()){alert("You don't have enough money in your wallet.");return;}
+ beginUndo("Payment recorded.");
+ person.remaining=Math.round((person.remaining-amount)*100)/100;
+ if(type==="owed")addTransaction("income",amount,"Repayment received — "+person.name);
+ else addTransaction("expense",amount,"Repayment paid — "+person.name);
+ persist();
+}
+function makeEmpty(message){const div=document.createElement("div");div.className="empty";div.textContent=message;return div;}
+function attachHoldToDelete(row,transactionId,kind){
+ let timer=null,triggered=false;
+ const start=()=>{
+  triggered=false;
+  timer=setTimeout(()=>{
+   triggered=true;
+   if(confirm("Delete this record? This change will affect your wallet balance."))deleteRecord(transactionId,kind);
+  },1000);
+ };
+ const cancel=()=>{clearTimeout(timer);};
+ row.addEventListener("touchstart",start,{passive:true});
+ row.addEventListener("touchend",cancel);
+ row.addEventListener("touchmove",cancel);
+ row.addEventListener("mousedown",start);
+ row.addEventListener("mouseup",cancel);
+ row.addEventListener("mouseleave",cancel);
+ row.addEventListener("contextmenu",e=>e.preventDefault());
+}
+function deleteRecord(id,kind){
+ beginUndo("Record deleted. You can undo this action.");
+ if(kind==="transaction"){
+  const item=transactions.find(t=>t.id===id);
+  transactions=transactions.filter(t=>t.id!==id);
+  if(item&&item.paycheckId)paychecks=paychecks.filter(p=>p.id!==item.paycheckId);
+ }
+ if(kind==="paycheck"){
+  paychecks=paychecks.filter(p=>p.id!==id);
+  transactions=transactions.filter(t=>t.paycheckId!==id);
+ }
+ persist();
+}
+function makeRow(icon,title,subtitle,amount,type,id=null,kind="transaction"){
+ const row=document.createElement("div");row.className="transaction";
+ const symbol=document.createElement("div");symbol.className="tx-icon";symbol.textContent=icon;
+ const info=document.createElement("div");info.className="tx-info";
+ const strong=document.createElement("strong");strong.textContent=title;
+ const small=document.createElement("small");small.textContent=subtitle;
+ info.append(strong,small);
+ const value=document.createElement("div");value.className="amount "+(type==="income"?"green":"red");
+ value.textContent=(type==="income"?"+":"−")+money(amount);
+ row.append(symbol,info,value);
+ if(id)attachHoldToDelete(row,id,kind);
+ return row;
+}
+function makePerson(person,type){
+ const row=document.createElement("div");row.className="person";
+ const info=document.createElement("div");info.className="person-details";
+ const name=document.createElement("strong");name.textContent=person.name;
+ const detail=document.createElement("small");detail.textContent="Original: "+money(person.amount)+" · Remaining: "+money(person.remaining);
+ info.append(name,detail);
+ const actions=document.createElement("div");actions.className="person-actions";
+ const value=document.createElement("strong");value.className=type==="owed"?"green":"red";value.textContent=money(person.remaining);actions.append(value);
+ if(person.remaining>0){
+  const button=document.createElement("button");button.className="pay";button.textContent="Record payment";button.onclick=()=>repay(type,person.id);actions.append(button);
+ }else{
+  const paid=document.createElement("small");paid.className="green";paid.textContent="PAID";actions.append(paid);
+ }
+ row.append(info,actions);return row;
+}
+function dateText(value){
+ return new Date(value).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
+}
+function renderHistory(){
+ const history=document.getElementById("historyList");
+ if(!history)return;
+ history.replaceChildren();
+ const query=(document.getElementById("transactionSearch")?.value||"").trim().toLowerCase();
+ const filtered=transactions.filter(t=>{
+  if(t.hiddenFromHistory)return false;
+  return [t.description,String(t.amount),money(t.amount),t.type].join(" ").toLowerCase().includes(query);
+ });
+ if(!filtered.length){history.append(makeEmpty(query?"No matching transactions found.":"No transactions yet."));return;}
+ filtered.forEach(t=>history.append(makeRow(t.type==="income"?"＋":"−",t.description,dateText(t.date),t.amount,t.type,t.id)));
+}
+function render(){
+ document.getElementById("balance").textContent=money(balance());
+ const owedTotal=owed.reduce((s,p)=>s+Number(p.remaining||0),0);
+ const oweTotal=owe.reduce((s,p)=>s+Number(p.remaining||0),0);
+ document.getElementById("owedTotal").textContent=money(owedTotal);
+ document.getElementById("oweTotal").textContent=money(oweTotal);
+ document.getElementById("receivableTotal").textContent=money(owedTotal);
+ document.getElementById("payableTotal").textContent=money(oweTotal);
+ const now=new Date(),month=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+ const inMonth=date=>{const d=new Date(date);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")===month;};
+ const monthly=paychecks.filter(p=>inMonth(p.date)).reduce((s,p)=>s+Number(p.amount||0),0);
+ const all=paychecks.reduce((s,p)=>s+Number(p.amount||0),0);
+ const monthTransactions=transactions.filter(t=>inMonth(t.date)&&!t.hiddenFromHistory);
+ const income=monthTransactions.filter(t=>t.type==="income").reduce((s,t)=>s+Number(t.amount),0);
+ const spending=monthTransactions.filter(t=>t.type==="expense").reduce((s,t)=>s+Number(t.amount),0);
+ document.getElementById("monthIncome").textContent=money(monthly);
+ document.getElementById("allIncome").textContent=money(all);
+ document.getElementById("paycheckCount").textContent=paychecks.length;
+ document.getElementById("overviewIncome").textContent=money(income);
+ document.getElementById("overviewSpending").textContent=money(spending);
+ document.getElementById("overviewNet").textContent=money(income-spending);
+ document.getElementById("overviewPaychecks").textContent=paychecks.filter(p=>inMonth(p.date)).length;
+ document.getElementById("count").textContent=transactions.filter(t=>!t.hiddenFromHistory).length+" transactions";
+ const recent=document.getElementById("recent"),paycheckList=document.getElementById("paycheckList");
+ const owedList=document.getElementById("owedList"),oweList=document.getElementById("oweList");
+ recent.replaceChildren();paycheckList.replaceChildren();owedList.replaceChildren();oweList.replaceChildren();
+ const visible=transactions.filter(t=>!t.hiddenFromHistory);
+ if(!visible.length)recent.append(makeEmpty("Your transactions will appear here."));
+ visible.slice(0,5).forEach(t=>recent.append(makeRow(t.type==="income"?"＋":"−",t.description,dateText(t.date),t.amount,t.type,t.id)));
+ if(!paychecks.length)paycheckList.append(makeEmpty("Your paychecks will appear here."));
+ paychecks.forEach(p=>paycheckList.append(makeRow("💼",p.source,dateText(p.date),p.amount,"income",p.id,"paycheck")));
+ if(!owed.length)owedList.append(makeEmpty("Nobody owes you money yet."));
+ owed.forEach(p=>owedList.append(makePerson(p,"owed")));
+ if(!owe.length)oweList.append(makeEmpty("You haven't recorded any debts yet."));
+ owe.forEach(p=>oweList.append(makePerson(p,"owe")));
+ renderHistory();
 }
 
-function makeEmpty(message) {
-  const div = document.createElement("div");
-  div.className = "empty";
-  div.textContent = message;
-  return div;
+function saveRecurring(){
+ const amount=Number(document.getElementById("recurringAmount").value);
+ const source=document.getElementById("recurringSource").value.trim();
+ if(!Number.isFinite(amount)||amount<=0||!source){alert("Enter a valid weekly amount and paycheck source.");return;}
+ beginUndo("Weekly paycheck settings saved.");
+ recurring={enabled:true,amount,source,lastAdded:recurring.lastAdded||null};
+ persist();alert("Your weekly paycheck settings have been saved.");
 }
-
-function makeRow(icon, title, subtitle, amount, type) {
-  const row = document.createElement("div");
-  row.className = "transaction";
-
-  const symbol = document.createElement("div");
-  symbol.className = "tx-icon";
-  symbol.textContent = icon;
-
-  const info = document.createElement("div");
-  info.className = "tx-info";
-
-  const strong = document.createElement("strong");
-  strong.textContent = title;
-
-  const small = document.createElement("small");
-  small.textContent = subtitle;
-
-  info.append(strong, small);
-
-  const value = document.createElement("div");
-  value.className = "amount " + (type === "income" ? "green" : "red");
-  value.textContent = (type === "income" ? "+" : "−") + money(amount);
-
-  row.append(symbol, info, value);
-  return row;
+function disableRecurring(){
+ beginUndo("Weekly paycheck reminder turned off.");
+ recurring={enabled:false};persist();alert("Weekly paycheck reminder turned off.");
 }
-
-function makePerson(person, type) {
-  const row = document.createElement("div");
-  row.className = "person";
-
-  const info = document.createElement("div");
-  info.className = "person-details";
-
-  const name = document.createElement("strong");
-  name.textContent = person.name;
-
-  const detail = document.createElement("small");
-  detail.textContent = "Original: " + money(person.amount) + " · Remaining: " + money(person.remaining);
-
-  info.append(name, detail);
-
-  const actions = document.createElement("div");
-  actions.className = "person-actions";
-
-  const value = document.createElement("strong");
-  value.className = type === "owed" ? "green" : "red";
-  value.textContent = money(person.remaining);
-  actions.append(value);
-
-  if (person.remaining > 0) {
-    const button = document.createElement("button");
-    button.className = "pay";
-    button.textContent = "Record payment";
-    button.onclick = () => repay(type, person.id);
-    actions.append(button);
-  } else {
-    const paid = document.createElement("small");
-    paid.className = "green";
-    paid.textContent = "PAID";
-    actions.append(paid);
-  }
-
-  row.append(info, actions);
-  return row;
+function checkRecurringPaycheck(){
+ if(!recurring.enabled||!recurring.amount||!recurring.source)return;
+ const now=new Date();
+ if(!recurring.lastAdded){
+  recurring.lastAdded=now.toISOString();saveLocalOnly();return;
+ }
+ const last=new Date(recurring.lastAdded);
+ const days=(now-last)/(1000*60*60*24);
+ if(days>=7&&confirm("Your weekly paycheck may be due. Add "+money(recurring.amount)+" from "+recurring.source+"?")){
+  beginUndo("Weekly paycheck added.");
+  const id=Date.now().toString()+Math.random(),date=now.toISOString();
+  paychecks.unshift({id,amount:recurring.amount,source:recurring.source,date});
+  addTransaction("income",recurring.amount,"Paycheck — "+recurring.source,id);
+  recurring.lastAdded=date;persist();
+ }else if(days>=7){
+  alert("No paycheck was added. Cash Wallet will ask you again next time.");
+ }
 }
+document.getElementById("recurringAmount").value=recurring.amount||"";
+document.getElementById("recurringSource").value=recurring.source||"";
 
-function dateText(value) {
-  return new Date(value).toLocaleString("en-US", {
-    month: "short", day: "numeric", year: "numeric",
-    hour: "numeric", minute: "2-digit"
-  });
+/* Local passcode lock */
+async function hashPasscode(value){
+ const bytes=new TextEncoder().encode(value);
+ const digest=await crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
 }
-
-function render() {
-  document.getElementById("balance").textContent = money(balance());
-
-  const owedTotal = owed.reduce((sum, person) => sum + Number(person.remaining || 0), 0);
-  const oweTotal = owe.reduce((sum, person) => sum + Number(person.remaining || 0), 0);
-
-  document.getElementById("owedTotal").textContent = money(owedTotal);
-  document.getElementById("oweTotal").textContent = money(oweTotal);
-  document.getElementById("receivableTotal").textContent = money(owedTotal);
-  document.getElementById("payableTotal").textContent = money(oweTotal);
-
-  const now = new Date();
-  const month = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
-
-  const monthly = paychecks.filter(paycheck => {
-    const date = new Date(paycheck.date);
-    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") === month;
-  }).reduce((sum, paycheck) => sum + Number(paycheck.amount || 0), 0);
-
-  const all = paychecks.reduce((sum, paycheck) => sum + Number(paycheck.amount || 0), 0);
-
-  document.getElementById("monthIncome").textContent = money(monthly);
-  document.getElementById("allIncome").textContent = money(all);
-  document.getElementById("paycheckCount").textContent = paychecks.length;
-  document.getElementById("count").textContent = transactions.length + " transactions";
-
-  const recent = document.getElementById("recent");
-  const history = document.getElementById("historyList");
-  const paycheckList = document.getElementById("paycheckList");
-  const owedList = document.getElementById("owedList");
-  const oweList = document.getElementById("oweList");
-
-  recent.replaceChildren();
-  history.replaceChildren();
-  paycheckList.replaceChildren();
-  owedList.replaceChildren();
-  oweList.replaceChildren();
-
-  if (!transactions.length) {
-    recent.append(makeEmpty("Your transactions will appear here."));
-    history.append(makeEmpty("No transactions yet."));
-  } else {
-    transactions.slice(0, 5).forEach(transaction => {
-      recent.append(makeRow(transaction.type === "income" ? "＋" : "−", transaction.description, dateText(transaction.date), transaction.amount, transaction.type));
-    });
-
-    transactions.forEach(transaction => {
-      history.append(makeRow(transaction.type === "income" ? "＋" : "−", transaction.description, dateText(transaction.date), transaction.amount, transaction.type));
-    });
-  }
-
-  if (!paychecks.length) paycheckList.append(makeEmpty("Your paychecks will appear here."));
-  paychecks.forEach(paycheck => {
-    paycheckList.append(makeRow("💼", paycheck.source, dateText(paycheck.date), paycheck.amount, "income"));
-  });
-
-  if (!owed.length) owedList.append(makeEmpty("Nobody owes you money yet."));
-  owed.forEach(person => owedList.append(makePerson(person, "owed")));
-
-  if (!owe.length) oweList.append(makeEmpty("You haven't recorded any debts yet."));
-  owe.forEach(person => oweList.append(makePerson(person, "owe")));
+async function setAppPasscode(){
+ const value=document.getElementById("newPasscode").value;
+ if(!/^\d{4,8}$/.test(value)){alert("Choose a passcode containing 4 to 8 digits.");return;}
+ if(!crypto.subtle){alert("Secure passcode storage is not supported in this browser.");return;}
+ localStorage.setItem("cashWalletPasscodeHash",await hashPasscode(value));
+ document.getElementById("newPasscode").value="";
+ alert("Your app passcode has been set.");
 }
+function removeAppPasscode(){
+ if(!localStorage.getItem("cashWalletPasscodeHash")){alert("App Lock is not currently enabled.");return;}
+ if(!confirm("Turn off App Lock on this device?"))return;
+ localStorage.removeItem("cashWalletPasscodeHash");
+ document.getElementById("lockScreen").style.display="none";
+ alert("App Lock has been turned off.");
+}
+function lockApp(){
+ if(!localStorage.getItem("cashWalletPasscodeHash")){alert("Set a passcode first.");return;}
+ closeAccount();
+ document.getElementById("unlockPasscode").value="";
+ document.getElementById("lockScreen").style.display="flex";
+}
+async function unlockApp(){
+ const value=document.getElementById("unlockPasscode").value;
+ const saved=localStorage.getItem("cashWalletPasscodeHash");
+ if(!saved)return;
+ if(await hashPasscode(value)===saved){
+  document.getElementById("lockScreen").style.display="none";
+  document.getElementById("unlockPasscode").value="";
+ }else{
+  alert("Incorrect passcode. Please try again.");
+  document.getElementById("unlockPasscode").value="";
+ }
+}
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible"&&localStorage.getItem("cashWalletPasscodeHash")){
+  document.getElementById("lockScreen").style.display="flex";
+  document.getElementById("unlockPasscode").value="";
+ }
+});
 
 render();
+checkRecurringPaycheck();
+if(localStorage.getItem("cashWalletPasscodeHash")){
+ document.getElementById("lockScreen").style.display="flex";
+}
 </script>
 </body>
 </html>

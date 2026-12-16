@@ -19,8 +19,7 @@
 
 <title>Cash Wallet</title>
 <meta name="description" content="Cash Wallet is a personal money management app. Track your cash balance, income, spending, paychecks, and money people owe you, all in one place.">
-<meta name="keywords" content="Cash Wallet, personal wallet, money tracker, cash balance, income tracker, paycheck tracker, expense tracker">
-
+<meta name="keywords" content="Cash Wallet, personal wallet, money tracker, cash balance, income tracker, paycheck tracker, expense tracker"> 
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b0b0d;color:#f5f2eb;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:20px 16px 100px}
@@ -56,70 +55,10 @@ header{display:flex;justify-content:space-between;align-items:center;margin:12px
 .tx-info small{color:#89847c;font-size:11px;display:block;margin-top:5px}
 .amount{font-size:13px;font-weight:650;white-space:nowrap}
 .empty{text-align:center;color:#777;padding:30px 10px;border:1px dashed #393530;border-radius:14px;font-size:13px}
-
-/* APPLE LIQUID GLASS NAVIGATION */
-.nav{
-  position:fixed;
-  bottom:calc(12px + env(safe-area-inset-bottom));
-  left:12px;
-  right:12px;
-  background:rgba(30,29,27,.76);
-  border:1px solid rgba(213,179,106,.28);
-  border-radius:25px;
-  display:flex;
-  justify-content:space-around;
-  padding:9px 5px;
-  z-index:4;
-  isolation:isolate;
-  overflow:hidden;
-  box-shadow:0 8px 30px #0009,inset 0 1px 1px #ffffff24;
-  backdrop-filter:blur(24px) saturate(180%);
-  -webkit-backdrop-filter:blur(24px) saturate(180%);
-}
-.nav::before{
-  content:"";
-  position:absolute;
-  z-index:-1;
-  top:6px;
-  bottom:6px;
-  left:5px;
-  width:calc((100% - 10px)/5);
-  border-radius:19px;
-  background:linear-gradient(145deg,rgba(213,179,106,.3),rgba(213,179,106,.09));
-  border:1px solid rgba(213,179,106,.42);
-  box-shadow:0 2px 12px #0005,inset 0 1px 1px #ffffff35;
-  transition:transform .32s cubic-bezier(.2,.8,.2,1);
-  pointer-events:none;
-}
-.nav:has(button:nth-child(1).active)::before{transform:translateX(0)}
-.nav:has(button:nth-child(2).active)::before{transform:translateX(100%)}
-.nav:has(button:nth-child(3).active)::before{transform:translateX(200%)}
-.nav:has(button:nth-child(4).active)::before{transform:translateX(300%)}
-.nav:has(button:nth-child(5).active)::before{transform:translateX(400%)}
-.nav button{
-  position:relative;
-  flex:1;
-  min-width:0;
-  background:none;
-  border:0;
-  color:#aaa398;
-  font-size:10px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:5px;
-  padding:7px 1px;
-  cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-  transition:color .25s ease,transform .25s ease;
-}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111113;border-top:1px solid #39332a;display:flex;justify-content:space-around;padding:10px 2px calc(10px + env(safe-area-inset-bottom));z-index:4}
+.nav button{background:none;border:0;color:#8c867b;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
 .nav button span{font-size:19px}
-.nav button.active{
-  color:#f0d18e;
-  transform:translateY(-1px);
-}
-
+.nav button.active{color:#d5b36a}
 .page{display:none}
 .page.active{display:block}
 .primary{width:100%;padding:15px;background:#c7a45e;color:#17130b;border:0;border-radius:12px;font-size:14px;font-weight:750;margin:8px 0;cursor:pointer}
@@ -168,7 +107,6 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <div class="user-name" id="userName">Your Wallet</div>
 <button class="profile" id="profileButton" type="button" aria-label="Account settings">👤</button>
 </header>
-
 <section id="wallet" class="page active">
 <p class="eyebrow">YOUR PERSONAL FINANCES</p>
 <div class="wallet">
@@ -199,7 +137,6 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <div class="section-title"><h3>Recent Activity</h3><span class="muted" id="count">0 transactions</span></div>
 <div id="recent"></div>
 </section>
-
 <section id="paychecks" class="page">
 <p class="eyebrow">YOUR INCOME</p>
 <div class="wallet">
@@ -215,7 +152,6 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <div class="section-title"><h3>Paycheck History</h3></div>
 <div id="paycheckList"></div>
 </section>
-
 <section id="owed" class="page">
 <p class="eyebrow">MONEY PEOPLE OWE YOU</p>
 <div class="wallet">
@@ -227,7 +163,6 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <div class="section-title"><h3>People Who Owe Me</h3></div>
 <div id="owedList"></div>
 </section>
-
 <section id="owe" class="page">
 <p class="eyebrow">MONEY YOU OWE PEOPLE</p>
 <div class="wallet">
@@ -239,17 +174,14 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <div class="section-title"><h3>People I Owe</h3></div>
 <div id="oweList"></div>
 </section>
-
 <section id="history" class="page">
 <p class="eyebrow">YOUR FINANCIAL RECORDS</p>
 <div class="section-title"><h3>All Transactions</h3></div>
 <div class="search"><input id="transactionSearch" type="search" placeholder="Search by name, amount or description..." oninput="renderHistory()"></div>
 <div id="historyList"></div>
 </section>
-
 <footer>CASH WALLET · YOUR MONEY, YOUR CONTROL</footer>
 </div>
-
 <nav class="nav">
 <button class="active" data-page="wallet" onclick="showPage('wallet')"><span>◈</span>Wallet</button>
 <button data-page="paychecks" onclick="showPage('paychecks')"><span>▤</span>Income</button>
@@ -257,7 +189,6 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <button data-page="owe" onclick="showPage('owe')"><span>↙</span>I owe</button>
 <button data-page="history" onclick="showPage('history')"><span>◷</span>History</button>
 </nav>
-
 <div class="modal" id="modal">
 <div class="modal-box">
 <h2 id="formTitle">Add Cash</h2>
@@ -271,7 +202,6 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 </form>
 </div>
 </div>
-
 <div class="modal" id="accountModal">
 <div class="modal-box">
 <h2>My Account</h2>
@@ -294,9 +224,7 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <button class="cancel" type="button" onclick="closeAccount()">Close</button>
 </div>
 </div>
-
 <button class="undo-button" id="undoButton" onclick="undoLastAction()" aria-label="Undo last action" title="Undo last action">↶</button>
-
 <div class="lock-screen" id="lockScreen">
 <div class="lock-box">
 <h1>Cash Wallet</h1>
@@ -305,11 +233,9 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <button class="primary" onclick="unlockApp()">Unlock Wallet</button>
 </div>
 </div>
-
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-
 <script>
 "use strict";
 const STORAGE_KEYS={transactions:"cashWalletTransactions",paychecks:"cashWalletPaychecks",owed:"cashWalletOwed",owe:"cashWalletOwe",deletions:"cashWalletDeletionStates"};
@@ -407,7 +333,6 @@ try{
  auth.getRedirectResult().catch(error=>{if(error)alert("Google sign-in did not finish: "+(error.message||error.code))});
  auth.onAuthStateChanged(user=>{if(user)initializeUserCloudSync(user);else{if(unsubscribeWallet)unsubscribeWallet();unsubscribeWallet=null;currentUser=null;cloudReady=false;updateCloudStatus("● Saved on this device — not signed in",false)}});
 }catch(error){console.error(error);updateCloudStatus("● Firebase could not start — local wallet is available",false)}
-
 function showPage(id){closeSwipeRow();applyPendingCloudData();document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));render();window.scrollTo(0,0)}
 function openForm(type){currentForm=type;const titles={income:"Add Cash",expense:"Spend Money",paycheck:"Record Paycheck",owed:"Someone Owes Me",owe:"I Owe Someone"};document.getElementById("formTitle").textContent=titles[type];document.getElementById("descriptionLabel").textContent=(type==="owed"||type==="owe")?"PERSON'S NAME":"DESCRIPTION";document.getElementById("description").placeholder=(type==="owed"||type==="owe")?"Enter person's name":type==="paycheck"?"Job or income source":"What is this for?";document.getElementById("amount").value="";document.getElementById("description").value="";document.getElementById("modal").style.display="flex"}
 function closeForm(){document.getElementById("modal").style.display="none"}

@@ -57,67 +57,94 @@ header{display:flex;justify-content:space-between;align-items:center;margin:12px
 .amount{font-size:13px;font-weight:650;white-space:nowrap}
 .empty{text-align:center;color:#777;padding:30px 10px;border:1px dashed #393530;border-radius:14px;font-size:13px}
 
-/* APPLE LIQUID GLASS NAVIGATION */
+/* FULL-WIDTH LIQUID GLASS NAVIGATION */
 .nav{
   position:fixed;
-  bottom:calc(12px + env(safe-area-inset-bottom));
-  left:12px;
-  right:12px;
-  background:rgba(30,29,27,.76);
-  border:1px solid rgba(213,179,106,.28);
-  border-radius:25px;
+  left:0;
+  right:0;
+  bottom:0;
+  padding:5px 7px calc(5px + env(safe-area-inset-bottom));
   display:flex;
+  align-items:stretch;
   justify-content:space-around;
-  padding:9px 5px;
-  z-index:4;
+  gap:0;
+  z-index:20;
   isolation:isolate;
   overflow:hidden;
-  box-shadow:0 8px 30px #0009,inset 0 1px 1px #ffffff24;
-  backdrop-filter:blur(24px) saturate(180%);
-  -webkit-backdrop-filter:blur(24px) saturate(180%);
+  background:rgba(20,20,22,.76);
+  border:1px solid rgba(255,255,255,.13);
+  border-bottom:0;
+  border-radius:25px 25px 0 0;
+  box-shadow:0 -5px 30px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.18);
+  backdrop-filter:blur(30px) saturate(190%);
+  -webkit-backdrop-filter:blur(30px) saturate(190%);
+  transform:translateY(0);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s ease;
+  will-change:transform;
+  touch-action:pan-y;
 }
 .nav::before{
   content:"";
   position:absolute;
-  z-index:-1;
-  top:6px;
-  bottom:6px;
-  left:5px;
-  width:calc((100% - 10px)/5);
-  border-radius:19px;
-  background:linear-gradient(145deg,rgba(213,179,106,.3),rgba(213,179,106,.09));
-  border:1px solid rgba(213,179,106,.42);
-  box-shadow:0 2px 12px #0005,inset 0 1px 1px #ffffff35;
-  transition:transform .32s cubic-bezier(.2,.8,.2,1);
+  z-index:0;
+  top:4px;
+  bottom:calc(4px + env(safe-area-inset-bottom));
+  left:var(--nav-highlight-x,7px);
+  width:var(--nav-highlight-width,calc((100% - 14px)/5));
+  border-radius:22px;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.04) 45%,rgba(213,179,106,.18)),
+    linear-gradient(120deg,rgba(213,179,106,.22),rgba(213,179,106,.08));
+  border:1px solid rgba(232,202,139,.38);
+  box-shadow:0 3px 18px rgba(0,0,0,.24),inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 1px rgba(213,179,106,.18);
+  transition:left .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1);
   pointer-events:none;
 }
-.nav:has(button:nth-child(1).active)::before{transform:translateX(0)}
-.nav:has(button:nth-child(2).active)::before{transform:translateX(100%)}
-.nav:has(button:nth-child(3).active)::before{transform:translateX(200%)}
-.nav:has(button:nth-child(4).active)::before{transform:translateX(300%)}
-.nav:has(button:nth-child(5).active)::before{transform:translateX(400%)}
+.nav::after{
+  content:"";
+  position:absolute;
+  top:1px;
+  left:12%;
+  right:12%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.48),transparent);
+  pointer-events:none;
+}
+.nav.nav-hidden{
+  transform:translateY(calc(100% + 12px));
+  opacity:.05;
+  pointer-events:none;
+}
 .nav button{
   position:relative;
+  z-index:1;
   flex:1;
   min-width:0;
-  background:none;
-  border:0;
-  color:#aaa398;
-  font-size:10px;
+  min-height:48px;
+  padding:5px 1px;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:5px;
-  padding:7px 1px;
+  gap:3px;
+  background:transparent;
+  border:0;
+  color:#aaa398;
+  font-size:10px;
+  font-weight:500;
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
-  transition:color .25s ease,transform .25s ease;
+  touch-action:pan-y;
+  transition:color .2s ease,transform .2s ease;
 }
-.nav button span{font-size:19px}
+.nav button span{font-size:18px;line-height:1}
 .nav button.active{
-  color:#f0d18e;
+  color:#f4d99e;
   transform:translateY(-1px);
+  text-shadow:0 0 12px rgba(213,179,106,.28);
+}
+@media (prefers-reduced-motion:reduce){
+  .nav,.nav::before,.nav button{transition:none!important}
 }
 
 .page{display:none}
@@ -250,7 +277,7 @@ footer{text-align:center;margin-top:30px;color:#746d61;font-size:10px;letter-spa
 <footer>CASH WALLET · YOUR MONEY, YOUR CONTROL</footer>
 </div>
 
-<nav class="nav">
+<nav class="nav" aria-label="Main navigation">
 <button class="active" data-page="wallet" onclick="showPage('wallet')"><span>◈</span>Wallet</button>
 <button data-page="paychecks" onclick="showPage('paychecks')"><span>▤</span>Income</button>
 <button data-page="owed" onclick="showPage('owed')"><span>↗</span>Owed to me</button>
@@ -408,7 +435,149 @@ try{
  auth.onAuthStateChanged(user=>{if(user)initializeUserCloudSync(user);else{if(unsubscribeWallet)unsubscribeWallet();unsubscribeWallet=null;currentUser=null;cloudReady=false;updateCloudStatus("● Saved on this device — not signed in",false)}});
 }catch(error){console.error(error);updateCloudStatus("● Firebase could not start — local wallet is available",false)}
 
-function showPage(id){closeSwipeRow();applyPendingCloudData();document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));render();window.scrollTo(0,0)}
+/* NAVIGATION AND GLASS HIGHLIGHT */
+function updateNavHighlight(){
+ const nav=document.querySelector(".nav");
+ const active=nav?.querySelector("button.active");
+ if(!nav||!active)return;
+ const navRect=nav.getBoundingClientRect();
+ const buttonRect=active.getBoundingClientRect();
+ nav.style.setProperty("--nav-highlight-x",(buttonRect.left-navRect.left)+"px");
+ nav.style.setProperty("--nav-highlight-width",buttonRect.width+"px");
+}
+
+function showPage(id){
+ closeSwipeRow();
+ applyPendingCloudData();
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const page=document.getElementById(id);
+ if(!page)return;
+ page.classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ render();
+ const nav=document.querySelector(".nav");
+ if(nav)nav.classList.remove("nav-hidden");
+ window.scrollTo(0,0);
+ requestAnimationFrame(()=>requestAnimationFrame(updateNavHighlight));
+}
+
+window.addEventListener("resize",updateNavHighlight);
+window.addEventListener("orientationchange",()=>setTimeout(updateNavHighlight,150));
+requestAnimationFrame(()=>requestAnimationFrame(updateNavHighlight));
+
+/* SWIPE LEFT OR RIGHT ACROSS THE BOTTOM NAVIGATION */
+(function enableNavSwipe(){
+ const nav=document.querySelector(".nav");
+ if(!nav)return;
+
+ let startX=0,startY=0,dragging=false,horizontal=false,target=null,pointerId=null;
+
+ nav.addEventListener("pointerdown",event=>{
+  if(event.target.closest("button")===null)return;
+  if(event.pointerType==="mouse"&&event.button!==0)return;
+  startX=event.clientX;
+  startY=event.clientY;
+  dragging=true;
+  horizontal=false;
+  target=null;
+  pointerId=event.pointerId;
+  try{nav.setPointerCapture(event.pointerId)}catch(e){}
+ });
+
+ nav.addEventListener("pointermove",event=>{
+  if(!dragging||event.pointerId!==pointerId)return;
+
+  const dx=event.clientX-startX;
+  const dy=event.clientY-startY;
+
+  if(!horizontal&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15){
+   horizontal=true;
+  }
+  if(!horizontal)return;
+
+  const buttons=Array.from(nav.querySelectorAll("button[data-page]"));
+  const rect=nav.getBoundingClientRect();
+  const x=Math.max(rect.left,Math.min(rect.right,event.clientX));
+
+  target=buttons.find(button=>{
+   const r=button.getBoundingClientRect();
+   return x>=r.left&&x<=r.right;
+  })||null;
+
+  if(target){
+   const r=target.getBoundingClientRect();
+   nav.style.setProperty("--nav-highlight-x",(r.left-rect.left)+"px");
+   nav.style.setProperty("--nav-highlight-width",r.width+"px");
+  }
+ });
+
+ function finishSwipe(event){
+  if(!dragging||event.pointerId!==pointerId)return;
+
+  dragging=false;
+  pointerId=null;
+
+  if(horizontal&&target){
+   const page=target.dataset.page;
+   suppressNavClickUntil=Date.now()+500;
+   showPage(page);
+  }else{
+   updateNavHighlight();
+  }
+
+  target=null;
+ }
+
+ nav.addEventListener("pointerup",finishSwipe);
+
+ nav.addEventListener("pointercancel",()=>{
+  dragging=false;
+  pointerId=null;
+  target=null;
+  updateNavHighlight();
+ });
+
+ nav.addEventListener("click",event=>{
+  if(Date.now()<suppressNavClickUntil){
+   event.preventDefault();
+   event.stopPropagation();
+   event.stopImmediatePropagation();
+  }
+ },true);
+})();
+
+/* HIDE NAV WHILE SCROLLING DOWN; SHOW IT WHILE SCROLLING UP */
+let suppressNavClickUntil=0;
+
+(function enableNavAutoHide(){
+ const nav=document.querySelector(".nav");
+ if(!nav)return;
+
+ let lastY=window.scrollY;
+ let ticking=false;
+
+ window.addEventListener("scroll",()=>{
+  if(ticking)return;
+  ticking=true;
+
+  requestAnimationFrame(()=>{
+   const currentY=window.scrollY;
+   const delta=currentY-lastY;
+
+   if(currentY<35){
+    nav.classList.remove("nav-hidden");
+   }else if(delta>5){
+    nav.classList.add("nav-hidden");
+   }else if(delta<-5){
+    nav.classList.remove("nav-hidden");
+   }
+
+   lastY=currentY;
+   ticking=false;
+  });
+ },{passive:true});
+})();
+
 function openForm(type){currentForm=type;const titles={income:"Add Cash",expense:"Spend Money",paycheck:"Record Paycheck",owed:"Someone Owes Me",owe:"I Owe Someone"};document.getElementById("formTitle").textContent=titles[type];document.getElementById("descriptionLabel").textContent=(type==="owed"||type==="owe")?"PERSON'S NAME":"DESCRIPTION";document.getElementById("description").placeholder=(type==="owed"||type==="owe")?"Enter person's name":type==="paycheck"?"Job or income source":"What is this for?";document.getElementById("amount").value="";document.getElementById("description").value="";document.getElementById("modal").style.display="flex"}
 function closeForm(){document.getElementById("modal").style.display="none"}
 function addTransaction(type,amount,description,paycheckId=null){transactions.unshift({id:Date.now().toString()+Math.random(),type,amount,description,date:new Date().toISOString(),paycheckId})}

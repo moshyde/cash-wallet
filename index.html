@@ -23,7 +23,7 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b0b0d;color:#f5f2eb;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:20px 16px 100px}
+body{margin:0;background:#0b0b0d;color:#f5f2eb;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:20px 16px 115px}
 .app{max-width:480px;margin:auto}
 header{display:flex;justify-content:space-between;align-items:center;margin:12px 0 25px}
 .user-name{color:#f5f2eb;font-size:21px;font-weight:750;letter-spacing:.3px}
@@ -57,13 +57,14 @@ header{display:flex;justify-content:space-between;align-items:center;margin:12px
 .amount{font-size:13px;font-weight:650;white-space:nowrap}
 .empty{text-align:center;color:#777;padding:30px 10px;border:1px dashed #393530;border-radius:14px;font-size:13px}
 
-/* FULL-WIDTH LIQUID GLASS NAVIGATION */
+/* FLOATING LIQUID GLASS NAVIGATION */
 .nav{
   position:fixed;
-  left:0;
-  right:0;
-  bottom:0;
-  padding:5px 7px calc(5px + env(safe-area-inset-bottom));
+  left:10px;
+  right:10px;
+  bottom:calc(15px + env(safe-area-inset-bottom));
+  padding:5px 7px;
+  min-height:60px;
   display:flex;
   align-items:stretch;
   justify-content:space-around;
@@ -71,33 +72,51 @@ header{display:flex;justify-content:space-between;align-items:center;margin:12px
   z-index:20;
   isolation:isolate;
   overflow:hidden;
-  background:rgba(20,20,22,.76);
-  border:1px solid rgba(255,255,255,.13);
-  border-bottom:0;
-  border-radius:25px 25px 0 0;
-  box-shadow:0 -5px 30px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.18);
-  backdrop-filter:blur(30px) saturate(190%);
-  -webkit-backdrop-filter:blur(30px) saturate(190%);
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.018) 48%,rgba(213,179,106,.045)),
+    rgba(25,25,28,.68);
+  border:1px solid rgba(255,255,255,.19);
+  border-radius:28px;
+  box-shadow:
+    0 9px 32px rgba(0,0,0,.48),
+    0 2px 8px rgba(0,0,0,.22),
+    inset 0 1px 1px rgba(255,255,255,.28),
+    inset 0 -1px 1px rgba(255,255,255,.06);
+  backdrop-filter:blur(34px) saturate(210%);
+  -webkit-backdrop-filter:blur(34px) saturate(210%);
   transform:translateY(0);
-  transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s ease;
+  transition:transform .36s cubic-bezier(.2,.8,.2,1),opacity .3s ease;
   will-change:transform;
   touch-action:pan-y;
+  overscroll-behavior-x:contain;
+  -webkit-user-select:none;
+  user-select:none;
 }
 .nav::before{
   content:"";
   position:absolute;
   z-index:0;
   top:4px;
-  bottom:calc(4px + env(safe-area-inset-bottom));
+  bottom:4px;
   left:var(--nav-highlight-x,7px);
   width:var(--nav-highlight-width,calc((100% - 14px)/5));
   border-radius:22px;
   background:
-    linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.04) 45%,rgba(213,179,106,.18)),
-    linear-gradient(120deg,rgba(213,179,106,.22),rgba(213,179,106,.08));
-  border:1px solid rgba(232,202,139,.38);
-  box-shadow:0 3px 18px rgba(0,0,0,.24),inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 1px rgba(213,179,106,.18);
-  transition:left .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1);
+    linear-gradient(145deg,
+      rgba(255,255,255,.34),
+      rgba(255,255,255,.12) 32%,
+      rgba(255,255,255,.045) 62%,
+      rgba(213,179,106,.20)),
+    linear-gradient(120deg,
+      rgba(213,179,106,.25),
+      rgba(213,179,106,.09));
+  border:1px solid rgba(237,211,157,.48);
+  box-shadow:
+    0 3px 16px rgba(0,0,0,.24),
+    0 0 15px rgba(213,179,106,.10),
+    inset 0 1px 1px rgba(255,255,255,.48),
+    inset 0 -1px 2px rgba(213,179,106,.22);
+  transition:left .3s cubic-bezier(.2,.8,.2,1),width .3s cubic-bezier(.2,.8,.2,1);
   pointer-events:none;
 }
 .nav::after{
@@ -107,11 +126,14 @@ header{display:flex;justify-content:space-between;align-items:center;margin:12px
   left:12%;
   right:12%;
   height:1px;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.48),transparent);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.58),transparent);
   pointer-events:none;
 }
+.nav.nav-dragging::before{
+  transition:none;
+}
 .nav.nav-hidden{
-  transform:translateY(calc(100% + 12px));
+  transform:translateY(calc(100% + 25px));
   opacity:.05;
   pointer-events:none;
 }
@@ -139,9 +161,9 @@ header{display:flex;justify-content:space-between;align-items:center;margin:12px
 }
 .nav button span{font-size:18px;line-height:1}
 .nav button.active{
-  color:#f4d99e;
+  color:#f6dda8;
   transform:translateY(-1px);
-  text-shadow:0 0 12px rgba(213,179,106,.28);
+  text-shadow:0 0 13px rgba(213,179,106,.38);
 }
 @media (prefers-reduced-motion:reduce){
   .nav,.nav::before,.nav button{transition:none!important}
@@ -465,7 +487,9 @@ window.addEventListener("resize",updateNavHighlight);
 window.addEventListener("orientationchange",()=>setTimeout(updateNavHighlight,150));
 requestAnimationFrame(()=>requestAnimationFrame(updateNavHighlight));
 
-/* SWIPE LEFT OR RIGHT ACROSS THE BOTTOM NAVIGATION */
+/* IMPROVED SWIPE GESTURE ACROSS THE NAVIGATION */
+let suppressNavClickUntil=0;
+
 (function enableNavSwipe(){
  const nav=document.querySelector(".nav");
  if(!nav)return;
@@ -473,14 +497,18 @@ requestAnimationFrame(()=>requestAnimationFrame(updateNavHighlight));
  let startX=0,startY=0,dragging=false,horizontal=false,target=null,pointerId=null;
 
  nav.addEventListener("pointerdown",event=>{
-  if(event.target.closest("button")===null)return;
+  if(!event.target.closest("button"))return;
   if(event.pointerType==="mouse"&&event.button!==0)return;
+
   startX=event.clientX;
   startY=event.clientY;
   dragging=true;
   horizontal=false;
   target=null;
   pointerId=event.pointerId;
+
+  nav.classList.add("nav-dragging");
+
   try{nav.setPointerCapture(event.pointerId)}catch(e){}
  });
 
@@ -490,19 +518,31 @@ requestAnimationFrame(()=>requestAnimationFrame(updateNavHighlight));
   const dx=event.clientX-startX;
   const dy=event.clientY-startY;
 
-  if(!horizontal&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15){
+  if(!horizontal&&Math.abs(dx)>7&&Math.abs(dx)>Math.abs(dy)*1.08){
    horizontal=true;
   }
+
   if(!horizontal)return;
 
   const buttons=Array.from(nav.querySelectorAll("button[data-page]"));
   const rect=nav.getBoundingClientRect();
   const x=Math.max(rect.left,Math.min(rect.right,event.clientX));
 
-  target=buttons.find(button=>{
+  let closest=null;
+  let closestDistance=Infinity;
+
+  buttons.forEach(button=>{
    const r=button.getBoundingClientRect();
-   return x>=r.left&&x<=r.right;
-  })||null;
+   const center=r.left+r.width/2;
+   const distance=Math.abs(x-center);
+
+   if(distance<closestDistance){
+    closestDistance=distance;
+    closest=button;
+   }
+  });
+
+  target=closest;
 
   if(target){
    const r=target.getBoundingClientRect();
@@ -516,6 +556,7 @@ requestAnimationFrame(()=>requestAnimationFrame(updateNavHighlight));
 
   dragging=false;
   pointerId=null;
+  nav.classList.remove("nav-dragging");
 
   if(horizontal&&target){
    const page=target.dataset.page;
@@ -534,6 +575,16 @@ requestAnimationFrame(()=>requestAnimationFrame(updateNavHighlight));
   dragging=false;
   pointerId=null;
   target=null;
+  nav.classList.remove("nav-dragging");
+  updateNavHighlight();
+ });
+
+ nav.addEventListener("lostpointercapture",()=>{
+  if(!dragging)return;
+  dragging=false;
+  pointerId=null;
+  target=null;
+  nav.classList.remove("nav-dragging");
   updateNavHighlight();
  });
 
@@ -547,8 +598,6 @@ requestAnimationFrame(()=>requestAnimationFrame(updateNavHighlight));
 })();
 
 /* HIDE NAV WHILE SCROLLING DOWN; SHOW IT WHILE SCROLLING UP */
-let suppressNavClickUntil=0;
-
 (function enableNavAutoHide(){
  const nav=document.querySelector(".nav");
  if(!nav)return;
